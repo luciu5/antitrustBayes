@@ -500,6 +500,7 @@ build_conduct_object <- function(params, draw_idx, market, ownerPre, ownerPost,
   obj@slopes <- slopes
   obj@ownerPre <- antitrust::ownerToMatrix(obj, TRUE)
   obj@ownerPost <- antitrust::ownerToMatrix(obj, FALSE)
+  if (!is.matrix(ownerPre)) attr(obj, "bayes_owner_pre") <- as.character(ownerPre)
   obj
 }
 
@@ -704,7 +705,7 @@ as_antitrust_fit <- function(object, spec = NULL, ...) {
     observed = list(
       prices = object@prices,
       margins = object@margins,
-      ownerPre = object@ownerPre,
+      ownerPre = attr(object, "bayes_owner_pre", exact = TRUE) %||% object@ownerPre,
       labels = object@labels,
       priceOutside = object@priceOutside
     ),

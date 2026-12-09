@@ -3,8 +3,9 @@
 #' Applies an \pkg{antitrust} counterfactual to draws stored in a
 #' \code{BayesFit}. Legacy structures delegate to \code{antitrust::simulate()}.
 #' Exact Stackelberg and ordered-k core-fringe structures reconstruct native
-#' coordination models and route supported one-step ownership, cost, role, and
-#' exit changes through the corresponding deterministic simulator.
+#' coordination models. Builds of \pkg{coordination} with path support solve
+#' ordered ownership, cost, role, and exit changes for each selected draw.
+#' A named ownership change identifies the affected products by their labels.
 #'
 #' \code{bayes_sim()} is retained as a convenience wrapper around this S4
 #' method. New code may call \code{simulate()} directly.
@@ -72,6 +73,9 @@
 #'
 #' @return A \code{BayesSim} containing one \pkg{antitrust} result (or
 #'   \code{CounterfactualPath}) per selected draw and simulation unit.
+#'   Use \code{antitrust::calcPrices()} on a stored path to inspect its
+#'   trajectory. The price arrays and welfare methods on \code{BayesSim}
+#'   report the terminal step's comparison.
 #'
 #' @seealso \code{bayes_est()}, \code{bayes_specify()},
 #'   \code{\link[antitrust]{counterfactual}},
@@ -317,15 +321,28 @@ NULL
 ## Translate the one-step antitrust counterfactual contract into the native
 ## coordination Stackelberg simulator.  The native API works with firm IDs,
 ## product-level proportional cost changes, and an active-product mask.
-.stack_native_owner <- function(value, default, n) {
+.stack_native_owner <- function(value, default, labels) {
   if (is.null(value)) return(as.character(default))
   if (is.matrix(value)) {
-    stop("Stackelberg counterfactual ownership must be a firm-ID vector.",
+    stop("Native counterfactual ownership must be a firm-ID vector.",
          call. = FALSE)
   }
+  products <- names(value)
   value <- as.character(value)
-  if (length(value) != n || anyNA(value) || any(!nzchar(value))) {
-    stop("Stackelberg ownership must contain one non-empty firm ID per product.",
+  if (anyNA(value) || any(!nzchar(value))) {
+    stop("Native ownership must contain non-empty firm IDs.", call. = FALSE)
+  }
+  if (!is.null(products)) {
+    if (anyNA(products) || any(!nzchar(products)) || anyDuplicated(products) ||
+        any(!products %in% labels)) {
+      stop("Named native ownership must use unique product labels.", call. = FALSE)
+    }
+    owners <- as.character(default)
+    owners[match(products, labels)] <- value
+    return(owners)
+  }
+  if (length(value) != length(labels)) {
+    stop("Native ownership must contain one non-empty firm ID per product.",
          call. = FALSE)
   }
   value
@@ -413,8 +430,7 @@ NULL
   stop("Post-leader roles must be firm IDs or product labels.", call. = FALSE)
 }
 
-.stack_native_scenario <- function(native, scenario = NULL, owner_post = NULL,
-                                   mc_delta = NULL, subset = NULL,
+.stack_native_scenario <- function(native, scenario = NULL, mc_delta = NULL, subset = NULL,
                                    leaders_post = NULL) {
   pre_owner <- as.character(native@firmOwnerPre)
   labels <- as.character(native@labels)
@@ -426,7 +442,7 @@ NULL
   }
   if (methods::is(scenario, "Counterfactual")) {
     if (length(scenario@steps) != 1L) {
-      stop("Bayesian Stackelberg simulation supports exactly one counterfactual step.",
+      stop("Multi-step Bayesian Stackelberg simulation requires a coordination build with counterfactual path support.",
            call. = FALSE)
     }
     changes <- scenario@steps[[1L]]@changes
@@ -445,13 +461,13 @@ NULL
     exit_value <- changes$exit
     leader_value <- changes$leader
   } else {
-    owner_value <- scenario
+    owner_value <- unname(scenario)
     cost_value <- mc_delta
     exit_value <- NULL
     leader_value <- leaders_post
   }
   owner_changed <- !is.null(owner_value)
-  owner <- .stack_native_owner(owner_value, pre_owner, n)
+  owner <- .stack_native_owner(owner_value, pre_owner, labels)
   active <- if (is.null(exit_value)) {
     if (is.null(subset)) rep(TRUE, n) else .stack_native_subset(subset, labels, n)
   } else .stack_native_subset(exit_value, labels, n)
@@ -525,7 +541,7 @@ NULL
   }
   if (methods::is(scenario, "Counterfactual")) {
     if (length(scenario@steps) != 1L) {
-      stop("Bayesian core-fringe simulation supports exactly one counterfactual step.",
+      stop("Multi-step Bayesian core-fringe simulation requires a coordination build with counterfactual path support.",
            call. = FALSE)
     }
     changes <- scenario@steps[[1L]]@changes
@@ -544,13 +560,13 @@ NULL
     exit_value <- changes$exit
     core_value <- changes$core
   } else {
-    owner_value <- scenario
+    owner_value <- unname(scenario)
     cost_value <- mc_delta
     exit_value <- NULL
     core_value <- core_post
   }
   owner_changed <- !is.null(owner_value)
-  owner <- .stack_native_owner(owner_value, pre_owner, n)
+  owner <- .stack_native_owner(owner_value, pre_owner, labels)
   active <- if (is.null(exit_value)) {
     if (is.null(subset)) rep(TRUE, n) else .stack_native_subset(subset, labels, n)
   } else .stack_native_subset(exit_value, labels, n)
@@ -571,6 +587,35 @@ NULL
          call. = FALSE)
   }
   list(ownerPost = owner, corePost = core, mcDelta = costs, subset = active)
+}
+
+.native_role_has_path_method <- function(native) {
+  method <- methods::selectMethod("simulate", class(native)[[1L]], optional = TRUE,
+                                  fdef = antitrust::simulate)
+  !is.null(method) && as.character(method@defined)[[1L]] != "ANY"
+}
+
+.simulate_native_role_scenario <- function(native, scenario, mc_delta, subset,
+                                           leaders_post, core_post, structure, context) {
+  context$stage <- "scenario_construction"
+  if (methods::is(scenario, "Counterfactual") && length(scenario@steps) > 1L &&
+      .native_role_has_path_method(native)) {
+    if (!is.null(mc_delta) || !is.null(subset) || !is.null(leaders_post) || !is.null(core_post)) {
+      stop("A Counterfactual cannot be combined with legacy scenario arguments.",
+           call. = FALSE)
+    }
+    context$stage <- "post_equilibrium"
+    return(antitrust::simulate(native, scenario))
+  }
+  if (identical(structure, "stackelberg")) {
+    arguments <- .stack_native_scenario(native, scenario, mc_delta, subset, leaders_post)
+    solve <- coordination::stackelberg_simulate
+  } else {
+    arguments <- .core_native_scenario(native, scenario, mc_delta, subset, core_post)
+    solve <- coordination::core_fringe_simulate
+  }
+  context$stage <- "post_equilibrium"
+  do.call(solve, c(list(native), arguments))
 }
 
 .native_ordered_structure <- function(object) {
@@ -757,77 +802,40 @@ NULL
       k <- .lq_plan_k_for_unit(
         list(k_cache = cache), draw_pos, unit
       )
-      if (identical(structure_name, "stackelberg")) {
-        native <- .stack_bridge_model_draw(
+      native <- if (identical(structure_name, "stackelberg")) {
+        .stack_bridge_model_draw(
           object, unit = bridge_unit, draw = draw_index,
           fixed_k = k, role_mapping = "map", role_offset = 0L,
           insideSize = inside, priceOutside = p0, labels = labels_unit,
           draws = draws, dots = list(), price_domain = price_domain
-        )
-        if (identical(demand_anchoring, "latent_quality")) {
-          params <- if (methods::is(object, "BayesSpecifiedFit")) {
-            object@params
-          } else {
-            .estimated_draw_params(object, draws, draw_index, unit)
-          }
-          score_info <- .lq_reference_score(
-            object, draws, draw_index, bridge_unit, draw_plan,
-            market_object, params
-          )
-          context$stage <- "latent_pre_equilibrium"
-          latent <- .lq_apply_to_native(native, score_info, draw_plan)
-          native <- latent$native
-          latent_metadata <- c(latent$metadata, list(k = as.integer(k)))
-        } else {
-          latent_metadata <- NULL
-        }
-        context$stage <- "scenario_construction"
-        sc <- .stack_native_scenario(
-          native, scenario = scenario,
-          owner_post = if (methods::is(scenario, "Counterfactual")) NULL else scenario,
-          mc_delta = mc_delta_unit, subset = subset_unit,
-          leaders_post = leaders_unit
-        )
-        context$stage <- "post_equilibrium"
-        result <- coordination::stackelberg_simulate(
-          native, ownerPost = sc$ownerPost, leadersPost = sc$leadersPost,
-          mcDelta = sc$mcDelta, subset = sc$subset
         )
       } else {
-        native <- .core_fringe_bridge_model_draw(
+        .core_fringe_bridge_model_draw(
           object, unit = bridge_unit, draw = draw_index,
           fixed_k = k, role_mapping = "map", role_offset = 0L,
           insideSize = inside, priceOutside = p0, labels = labels_unit,
           draws = draws, dots = list(), price_domain = price_domain
         )
-        if (identical(demand_anchoring, "latent_quality")) {
-          params <- if (methods::is(object, "BayesSpecifiedFit")) {
-            object@params
-          } else {
-            .estimated_draw_params(object, draws, draw_index, unit)
-          }
-          score_info <- .lq_reference_score(
-            object, draws, draw_index, bridge_unit, draw_plan,
-            market_object, params
-          )
-          context$stage <- "latent_pre_equilibrium"
-          latent <- .lq_apply_to_native(native, score_info, draw_plan)
-          native <- latent$native
-          latent_metadata <- c(latent$metadata, list(k = as.integer(k)))
-        } else {
-          latent_metadata <- NULL
-        }
-        context$stage <- "scenario_construction"
-        sc <- .core_native_scenario(
-          native, scenario = scenario, mc_delta = mc_delta_unit,
-          subset = subset_unit, core_post = core_unit
-        )
-        context$stage <- "post_equilibrium"
-        result <- coordination::core_fringe_simulate(
-          native, ownerPost = sc$ownerPost, corePost = sc$corePost,
-          mcDelta = sc$mcDelta, subset = sc$subset
-        )
       }
+      latent_metadata <- NULL
+      if (identical(demand_anchoring, "latent_quality")) {
+        params <- if (methods::is(object, "BayesSpecifiedFit")) {
+          object@params
+        } else {
+          .estimated_draw_params(object, draws, draw_index, unit)
+        }
+        score_info <- .lq_reference_score(
+          object, draws, draw_index, bridge_unit, draw_plan, market_object, params
+        )
+        context$stage <- "latent_pre_equilibrium"
+        latent <- .lq_apply_to_native(native, score_info, draw_plan)
+        native <- latent$native
+        latent_metadata <- c(latent$metadata, list(k = as.integer(k)))
+      }
+      result <- .simulate_native_role_scenario(
+        native, scenario, mc_delta_unit, subset_unit, leaders_unit, core_unit,
+        structure_name, context
+      )
       if (!is.null(latent_metadata)) attr(result, "bayes_latent_quality") <- latent_metadata
       result
     }

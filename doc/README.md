@@ -21,6 +21,11 @@ exact ordered games. Use `price_domain = "positive"` for a positive-rate restric
 See the [rate-domain regressions](../tests/testthat/test-real-rate-simulation.R)
 and [cross-package solver comparisons](validation/signed_rate_solvers_20261122.md).
 
+Native Stackelberg and ordered-k core-fringe counterfactuals can keep a solved
+path per posterior draw when the installed coordination package supports paths.
+The public posterior summaries still compare the terminal step. See the
+[path and firm-identity regressions](../tests/testthat/test-stackelberg-r-contract.R).
+
 The [panel tests](../tests/testthat/test-relative-panel-targets.R) compare complete
 generated outputs, normalized densities and gradients at fixed initialization.
 Set `RUN_RELATIVE_PANEL_STAN=true` for the `relative-panel-targets` filter;

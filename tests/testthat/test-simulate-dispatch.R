@@ -70,6 +70,21 @@ test_that("legacy ownership and Counterfactual interfaces agree", {
                tolerance = 1e-8)
 })
 
+test_that("partial ownership joins the original named firm in a posterior draw", {
+  fx <- simulation_fixture(alpha = 1.5)
+  affected <- which(fx$market$group != fx$ownerPost)
+  partial <- antitrust::counterfactual(ownership = stats::setNames(
+    as.character(fx$ownerPost[affected]), fx$market$labels[affected]
+  ))
+  named <- simulate(fx$fit, partial, mc.cores = 1L)
+  positional <- simulate(fx$fit, fx$ownerPost, mc.cores = 1L)
+
+  expect_equal(named@n_valid[[1L]], 1L)
+  expect_equal(named@price_post, positional@price_post)
+  expect_equal(antitrust::ownerToMatrix(named@sims[[1L]][[1L]], FALSE),
+               1 * outer(fx$ownerPost, fx$ownerPost, "=="))
+})
+
 test_that("bayes_sim is a thin wrapper around simulate", {
   fx <- simulation_fixture(n_draws = 4L)
 

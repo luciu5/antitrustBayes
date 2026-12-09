@@ -139,13 +139,17 @@ for policy simulation.}
 \value{
 A \code{BayesSim} containing one \pkg{antitrust} result (or
 \code{CounterfactualPath}) per selected draw and simulation unit.
+Use \code{antitrust::calcPrices()} on a stored path to inspect its
+trajectory. The price arrays and welfare methods on \code{BayesSim}
+report the terminal step's comparison.
 }
 \description{
 Applies an \pkg{antitrust} counterfactual to draws stored in a
 \code{BayesFit}. Legacy structures delegate to \code{antitrust::simulate()}.
 Exact Stackelberg and ordered-k core-fringe structures reconstruct native
-coordination models and route supported one-step ownership, cost, role, and
-exit changes through the corresponding deterministic simulator.
+coordination models. Builds of \pkg{coordination} with path support solve
+ordered ownership, cost, role, and exit changes for each selected draw.
+A named ownership change identifies the affected products by their labels.
 }
 \details{
 \code{bayes_sim()} is retained as a convenience wrapper around this S4

@@ -351,6 +351,71 @@ test_that("specified Stackelberg simulation uses the native one-step route", {
   expect_equal(out@n_valid[[1L]], 1L)
 })
 
+test_that("native named ownership updates products rather than positions", {
+  owners <- c("a", "b", "c")
+  products <- c("p1", "p2", "p3")
+  expect_identical(.stack_native_owner(c(p3 = "a", p1 = "b"), owners, products),
+                   c("b", "b", "a"))
+  expect_error(.stack_native_owner(c(p2 = "a", p2 = "c"), owners, products),
+               "unique product labels")
+})
+
+test_that("one-step native Stackelberg policies preserve the zero marginal cost boundary", {
+  skip_if_not_installed("coordination")
+  market <- bayes_market(
+    prices = c(10, 11, 12, 9), quantities = c(12, 8, 6, 9),
+    margins = c(.3, .28, .25, .32), group = c("a", "b", "c", "d"),
+    outside_price = 1, market_side = "output", insideSize = 100,
+    labels = paste0("p", 1:4)
+  )
+  fit <- bayes_specify(
+    bayes_params(alpha = 1.3, s0 = .25, supply_model = 1L,
+                 structure = "stackelberg", k_support = 1:3, k_prior = rep(1 / 3, 3)),
+    market
+  )
+  proposal <- antitrust::counterfactual(costs = c(p1 = -1))
+  result <- simulate(fit, proposal, n_draws = 1L, fixed_k = 1L, mc.cores = 1L)
+  expect_equal(result@n_valid[[1L]], 1L)
+  expect_equal(result@sims[[1L]][[1L]]@mcPost[[1L]], 0)
+  expect_true(is.finite(result@price_post[[1L]][1L, 1L]))
+})
+
+test_that("native posterior paths preserve the solved state and labels across steps", {
+  skip_if_not_installed("coordination")
+  market <- bayes_market(
+    prices = c(10, 11, 12, 9), quantities = c(12, 8, 6, 9),
+    margins = c(.3, .28, .25, .32), group = c("a", "b", "c", "d"),
+    outside_price = 1, market_side = "output", insideSize = 100,
+    labels = paste0("p", 1:4)
+  )
+  for (structure in c("stackelberg", "fringe")) {
+    fit <- bayes_specify(
+      bayes_params(alpha = c(1.3, 1.4), s0 = .25, supply_model = 1L,
+                   structure = structure, k_support = 1:3, k_prior = rep(1 / 3, 3)),
+      market
+    )
+    native <- if (structure == "stackelberg") {
+      bayes_stackelberg_model(fit, fixed_k = 1L, role_mapping = "map")
+    } else bayes_core_fringe_model(fit, fixed_k = 1L, role_mapping = "map")
+    if (!.native_role_has_path_method(native)) skip("coordination path support required")
+
+    merger <- antitrust::counterfactual(ownership = c(p2 = "a"), label = "Merger")
+    proposal <- antitrust::add_step(merger, costs = c(p3 = -.02), label = "Saving")
+    result <- simulate(fit, proposal, n_draws = 2L, fixed_k = 1L, mc.cores = 1L)
+    expect_equal(result@n_valid[[1L]], 2L)
+    for (i in seq_along(result@sims[[1L]])) {
+      path <- result@sims[[1L]][[i]]
+      first <- antitrust::result_at(path, "Merger")
+      last <- antitrust::result_at(path, "Saving")
+      expect_identical(as.character(first@firmOwnerPost), c("a", "a", "c", "d"))
+      expect_equal(last@pricePre, first@pricePost)
+      expect_equal(last@mcPost[[3L]], .98 * first@mcPost[[3L]])
+      expect_equal(unname(result@price_pre[[1L]][i, ]), unname(first@pricePost))
+      expect_equal(colnames(antitrust::calcPrices(path)), c("0", "Merger", "Saving"))
+    }
+  }
+})
+
 test_that("exact fringe cutoff summary reports ordered strategic-core states", {
   market <- bayes_market(
     prices = c(2, 2.2, 2.4), quantities = c(10, 8, 6),
