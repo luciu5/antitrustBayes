@@ -81,6 +81,7 @@ Collate:
     'theory.R'
     'validation.R'
 URL: https://github.com/luciu5/antitrustBayes
+BugReports: https://github.com/luciu5/antitrustBayes/issues
 SystemRequirements: CmdStan and a C++ toolchain (for CmdStanR estimation)
 Config/roxygen2/version: 8.0.0
 RoxygenNote: 7.3.2

@@ -9,6 +9,8 @@ with diagonal or low-rank adaptation. It does not change the economic model.
 For development, current validation commands, and research-document status,
 start with the [documentation index](doc/README.md).
 
+[Release notes](NEWS.md) · [Report a bug](https://github.com/luciu5/antitrustBayes/issues/new?template=bug_report.yml)
+
 ## Overview
 
 `antitrustBayes` provides three core entry points:
