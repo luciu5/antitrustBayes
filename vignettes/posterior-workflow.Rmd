@@ -1,224 +1,262 @@
 ---
-title: "Estimate demand and compare merger scenarios"
+title: "Estimating merger effects under model uncertainty"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Estimate demand and compare merger scenarios}
+  %\VignetteIndexEntry{Estimating merger effects under model uncertainty}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+saved <- read.csv(system.file("extdata", "pnb-posterior.csv",
+                             package = "antitrustBayes", mustWork = TRUE))
+snapshot <- subset(saved, sample == "pnb_1960")
+models <- c("Monopolistic competition", "Bertrand", "Bertrand core-fringe",
+            "Bertrand Stackelberg", "Cournot", "Cournot core-fringe",
+            "Cournot Stackelberg", "Model average")
+stopifnot(identical(snapshot$model, c("MC", "B", "BF", "BS", "C", "CF", "CS", "BMA")))
 ```
 
-How does uncertainty about demand change a merger analysis? This guide estimates
-one PNB deposit-market model, checks the posterior, and compares policies using
-the same recovered demand states. A final optional section compares four conduct
-models. Read the [supplied-state starter](pnb-merger.html) ([source](https://github.com/luciu5/antitrustBayes/blob/main/vignettes/pnb-merger.Rmd)) first; it requires none
-of this inference.
+Would a Philadelphia National Bank–Girard merger have reduced deposit rates?
+With 1960 records alone, the estimated decline is **16.35% under Bertrand**
+and **9.79% after averaging over conduct models**. The difference comes largely
+from a 40% posterior probability that banks act independently. Under that
+model a change in ownership alone leaves rates unchanged.
 
-The estimation example uses `antitrustBayes` 0.3.0.9002's specification-15
-relative Gaussian model, with `antitrust >= 0.99.43.9000`,
-`coordination >= 0.1.0` and `cmdstanr >= 0.9.0`. Running it additionally requires
-CmdStan and a C++ toolchain; see the
-[setup instructions](https://github.com/luciu5/antitrustBayes#installation).
-HMC and bridge sampling can take substantial time. **They are not executed when
-this guide is built.** Posterior-dependent chunks are also unevaluated because
-the build has no estimated `fit`. To run the example, execute its chunks in order
-after setup. No estimated numerical output is supplied here.
+These are forecasts for an unconsummated merger. They come from Charles
+Taragin's [*Conduct Learning, Limited Evidence, and the Effects of Mergers and
+Tariffs*](https://github.com/luciu5/mergerBayes/blob/ca3820039e63121473316b6f3a4e53a4d5263657/doc/mergerbayes.pdf),
+Tables 6 and 10. The guide reads the paper's saved estimates locally.
+**Building it runs no estimation or bridge sampling.** The optional code
+below uses the current package and needs [CmdStan and a C++ toolchain](https://github.com/luciu5/antitrustBayes#installation).
 
-## Set up one deposit-market question
+## Estimate one game first
 
-This guide is self-contained. Prices are percent deposit rates, quantities are
-thousands of dollars, and positive markdown ratios describe banks buying funds.
-Lower rates harm depositors. The explicit candidate prior gives Bertrand,
-Cournot and monopolistic competition .30 each, and auction conduct .10.
+Under Bertrand, each bank chooses its rate taking its rivals' rates as
+given. Prices, deposits and margins help infer how readily depositors
+switch banks. The [conduct guide](supply-and-demand.html) explains why
+different games can imply different demand estimates from the same records.
 
-```{r data-and-priors}
+**Use the paper's settings explicitly.** Both the paper and the current
+package use relative shares. The paper fits a combined share residual
+and conditions the simulated baseline on observed shares. New Gaussian
+fits default to separate demand shocks and measurement error
+(`"demand_shock"`), then carry recovered demand into a solved baseline
+(`"latent_quality"`). Changing the residual model requires refitting and
+recomputing evidence. Changing only the baseline can reuse the fit.
+
+Start from a local [replication checkout](https://github.com/luciu5/mergerBayes/tree/ca3820039e63121473316b6f3a4e53a4d5263657).
+Set `MERGERBAYES_DIR` to its path if it is elsewhere. The [starter example](pnb-merger.html)
+uses an earlier data construction. This example loads the paper's corrected
+annual rates and accounting margins for the same 39 banks. It keeps the
+bundled data unchanged.
+
+```{r paper-snapshot, eval=FALSE}
 library(antitrustBayes)
-data(pnb)
-owner_post <- pnb$group
-owner_post[owner_post == attr(pnb, "target")] <- attr(pnb, "acquirer")
+root <- Sys.getenv("MERGERBAYES_DIR", "../mergerBayes")
+paper <- new.env()
+load(file.path(root, "data/analysis/supreme_data_operating_v3.RData"),
+     envir = paper)
+phl <- subset(paper$simdata, event_id == 1 & as.character(year) == "1960")
+stopifnot(nrow(phl) == 39L, all(phl$margin_observed))
+banks <- data.frame(bank = as.character(phl$bank_name),
+                    group = as.character(phl$tophold),
+                    prices = phl$rate_deposits, quantities = phl$total_deposits,
+                    margins = phl$selected_input_markdown_ratio)
+owner_post <- banks$group
+owner_post[owner_post == "889018"] <- "298816"  # Girard joins PNB
 merger <- antitrust::counterfactual(ownership = owner_post)
-supply_models <- c("bertrand", "cournot", "auction", "monopolistic")
-model_priors <- bank_model_priors(supply_models)
-model_priors
 ```
 
-## Estimate Bertrand first
-
-The local helper keeps observations, continuous priors and controls consistent
-if you later estimate the other candidates. This call runs HMC with the default
-CmdStanR backend. Current defaults are joint Gaussian share/margin errors,
-collapsed market-specific persistent quality and active cross-equation
-correlation where identified. The baseline proper-prior manifest is prespecified;
-`?bayes_prior_manifest` describes sensitivity choices.
+Hold the likelihood and continuous priors fixed across games. Give Bertrand
+one ninth of the prior probability, for reasons explained below. The paper's
+saved fits use specification 14. These calls illustrate its economic choices
+under the current API. Exact replication uses the paper's original software,
+configuration and draw plans.
 
 ```{r estimate, eval=FALSE}
-estimate_model <- function(sm) {
-  bayes_est(
-    prices = pnb$prices, quantities = pnb$quantities, margins = pnb$margins,
-    market = rep("PHL", nrow(pnb)), group = pnb$group,
-    demand_model = "logit", market_side = "input", supply_model = sm,
-    share_basis = "relative", share_residual_model = "demand_shock",
-    prior_manifest = "baseline", model_prior = model_priors[[sm]],
-    stan_options = list(chains = 4, iter = 2000, warmup = 1000,
-      cores = 4, seed = 1960,
-      control = list(adapt_delta = .95, max_treedepth = 15))
+estimate <- function(game, structure = "simultaneous", prior = 1/9) {
+  roles <- if (structure != "simultaneous") {
+    list(partition_prior = "ordered_k", k_support = 1:5, k_prior = rep(.2, 5))
+  } else list()
+  args <- list(
+    prices = banks$prices, quantities = banks$quantities, margins = banks$margins,
+    market = rep("PHL", nrow(banks)), year = rep("1960", nrow(banks)),
+    group = banks$group, demand_model = "logit", market_side = "input",
+    supply_model = game, structure = structure, model_prior = prior,
+    share_basis = "relative", share_residual_model = "combined",
+    quality_scale_parameterization = "total_fraction", use_alpha_market_pool = FALSE,
+    stan_options = list(chains = 4, iter = 2000, warmup = 1000, cores = 4,
+      seed = 19091, init = 0, control = list(adapt_delta = .999, max_treedepth = 13))
   )
+  do.call(bayes_est, c(args, roles))
 }
-fit <- estimate_model("bertrand")
-```
-
-## Check inference before using policy tails
-
-For this live CmdStanR fit, inspect both parameter and sampler diagnostics:
-
-```{r diagnostics, eval=FALSE}
-summary(fit)
+fit <- estimate("bertrand")
+fit@stanfit$summary(variables = c("alpha_structural_market", "s0_prob"))
 fit@stanfit$diagnostic_summary()
 ```
 
-Inspect R-hat, bulk and tail effective sample sizes, divergences, maximum-depth
-hits and energy/BFMI diagnostics, with traces for parameters important to the
-question. Investigate divergences rather than accepting them because they are a
-small fraction of draws. Good mixing is not proof of identification or correct
-institutional assumptions. Optional Nutpie and reloaded-fit extraction have
-backend-specific contracts; see `?bayes_est` and `?"BayesFit-class"`.
+The saved Bertrand posterior puts the mean rate coefficient at **0.736**
+(95% interval 0.644 to 0.841). At that coefficient, raising one bank's rate
+by 0.1 percentage point multiplies its Logit odds against an unchanged
+alternative by `r round(exp(.736 * .1), 3)`. The positive sign reflects
+depositors' preference for higher returns. The outside option takes **20.3%**
+of deposits on average (8.6% to 38.1%). Within-market shares alone leave
+substantial latitude for customers to use alternatives.
 
-## Reuse one posterior policy plan
+Before interpreting a new run, inspect divergences, depth hits, energy
+diagnostics, traces, R-hat and effective sample sizes. The paper's snapshot
+Bertrand fit had zero divergences or depth hits and maximum R-hat 1.0031.
 
-New relative Gaussian fits separate persistent quality, period demand shocks and
-independent measurement error. Recover quality and period demand jointly, then
-retain them through both equilibria. Measurement noise remains in the observation
-model. Its SD has a configurable Lognormal prior with median .10 and log SD .5;
-the demand/measurement variance split can remain prior-dependent, especially in
-a snapshot. The [model reference](supply-and-demand.html) ([source](https://github.com/luciu5/antitrustBayes/blob/main/vignettes/supply-and-demand.Rmd)) explains this state.
+## Follow the merger through the posterior
+
+Each draw gives a different prediction. Hold that draw's primitives fixed,
+change ownership and solve for rates. The Paasche index values the
+post-merger deposit basket at both sets of rates. For draw-specific
+quantities \(q'_i\), baseline rates \(p_i\) and new rates \(p'_i\), the effect is
+
+\[
+\Delta = \frac{\sum_i p'_i q'_i}{\sum_i p_i q'_i}-1.
+\]
 
 ```{r paired-policies, eval=FALSE}
-plan <- posterior_policy_draws(fit, n_draws = 200L, seed = 701)
-posterior_merger <- simulate(fit, merger, draw_plan = plan, mc.cores = 1L)
-observed_merger <- simulate(fit, merger, draw_plan = plan,
-                            demand_anchoring = "observed", mc.cores = 1L)
-calcPriceDelta(posterior_merger, market = TRUE, index = "paasche")
-calcPriceDelta(observed_merger, market = TRUE, index = "paasche")
-```
-
-The first simulation uses the default `demand_anchoring = "latent_quality"`.
-The plan aligns parameter draws, recovered quality and period demand,
-outside-share normalization and role states where active. Its reconstructed
-pre-policy rates and shares generally differ from observations. Each effect is
-measured against that draw's **own pre-policy equilibrium**.
-
-Explicit `"observed"` retains the historical observed-share calibration. This
-paired comparison holds inference, priors, model probabilities and the existing
-cost/value-of-funds recovery convention fixed. It changes anchoring, not the
-likelihood or posterior. A supplied-state fit instead retains its supplied
-calibration route; it has no estimated quality posterior.
-
-Compatible specification-14 fits keep their original model interpretation.
-Estimating specification 15 requires new inference and evidence before adopting
-new model probabilities. `share_residual_model = "combined"` explicitly selects
-the original residual model for a new fit; it does not convert saved fits.
-
-## Define a harm quantity before a decision
-
-Use the draw-wise Paasche index, which weights post-policy quantities within
-each realization. It is not an equal-bank average, nor a weighted average of
-bank-specific percentage changes. Report unavailable index draws before using
-a posterior threshold probability:
-
-```{r decision, eval=FALSE}
-index_draws <- calcPriceDelta(posterior_merger, market = TRUE,
-                              index = "paasche", posterior = TRUE)
-c(requested = attr(index_draws, "n_draws"),
-  valid = attr(index_draws, "n_valid"))
-table(attr(index_draws, "failure_reason"), useNA = "no")
-if (any(!is.finite(index_draws))) {
-  stop("Decision withheld: inspect failed index draws before conditioning.")
+plan <- posterior_policy_draws(fit, n_draws = 200L, seed = 19093L)
+policy <- function(f, p) {
+  simulate(f, merger, draw_plan = p, labels = banks$bank, mc.cores = 1L,
+           demand_anchoring = "observed", price_domain = "real")
 }
-merger_decision(-as.numeric(index_draws), threshold = .01,
-                false_positive_cost = 1, false_negative_cost = 2)
-```
-
-The minus sign turns a deposit-rate reduction into positive harm. The threshold
-is a **1% relative rate reduction**, not one percentage point. The decision
-reports the probability of exceeding it and a challenge/clear action under the
-stated loss ratio. The worked calculation withholds the decision if index draws
-are unavailable. Conditioning on valid draws needs a separate, disclosed
-analytical choice; do not silently discard failed banks or draws.
-
-For an optional hypothetical-monopsonist calculation, pass the signed input-rate
-threshold explicitly:
-
-```{r input-hmt, eval=FALSE}
-party_idx <- which(pnb$group %in%
-                    c(attr(pnb, "acquirer"), attr(pnb, "target")))
-hmt_draws <- HypoMonTest(posterior_merger, prodIndex = party_idx,
-                         ssnip = -.05, posterior = TRUE)
-requested <- attr(index_draws, "n_draws")
-c(requested = requested, returned = length(hmt_draws),
-  valid = sum(!is.na(hmt_draws)))
-if (length(hmt_draws) != requested || anyNA(hmt_draws)) {
-  stop("HMT summary withheld: inspect missing or failed HMT calculations.")
+bertrand <- policy(fit, plan)
+effects <- function(sim) {
+  x <- calcPriceDelta(sim, market = TRUE, index = "paasche", posterior = TRUE)
+  if (any(!is.finite(x))) {
+    print(table(attr(x, "failure_reason")))
+    stop("Inspect missing index draws before summarizing.")
+  }
+  100 * as.numeric(x)
 }
-mean(hmt_draws)
+quantile(effects(bertrand), c(.025, .5, .975))
 ```
 
-This uses a 5% rate-reduction threshold. Its reported frequency includes every
-requested calculation only after the length and missingness checks pass; HMT
-solver failures are separate from price-index failures. A positive output-price SSNIP has the
-wrong direction for depositors. See `?HypoMonTest` for the guideline convention
-and `?"BayesSim-methods"` for other metrics and their scales.
+The saved Bertrand draws give a central 95% interval from **−20.50% to
+−12.50%**. A lower rate hurts depositors. These numbers are relative
+changes in the citywide index. A 16% reduction from a 1% annual rate would
+bring it to 0.84%. The real-rate domain keeps finite negative equilibrium
+rates in eligible games.
 
-## Optional: compare the complete conduct candidate set
+An unnamed `ownerPost` vector assigns firms in product order. To change only
+the acquired products, name each new firm ID with a unique product label.
+The following call gives the same merger even if the updates are reordered.
 
-You already have a one-model policy analysis. This extension estimates the other
-three models and computes normalized bridge evidence; it runs no estimation or
-evidence during documentation builds. Justify the candidate set by the trading
-institution: bargaining is available in the API but excluded from this banking
-baseline. Retain the same outcomes, market side, masks, share basis and
-continuous-prior contracts across candidates.
+```{r partial-ownership, eval=FALSE}
+acquired <- which(banks$group != owner_post)
+updates <- setNames(as.character(owner_post[acquired]), banks$bank[acquired])
+partial_merger <- simulate(fit, ownerPost = updates, labels = banks$bank,
+                           draw_plan = plan, mc.cores = 1L,
+                           demand_anchoring = "observed", price_domain = "real")
+```
+
+A named vector applies to every selected market-year. Use a list keyed by
+simulation unit for different updates. Missing, duplicate or unknown labels
+are errors. If several products share a firm ID, supply unique product labels.
+
+## How plausible are competing games?
+
+The paper gives one third of the prior to each of strategic independence,
+price setting and quantity setting. The latter two classes each contain
+three games. A core-fringe model lets a strategic core compete alongside
+independent banks. Stackelberg leaders anticipate followers' responses.
+The paper assigns equal prior probability to one through five leading or
+core banks, ranked by share. The banking application omits the procurement
+auction included in the paper's eight-game synthetic experiment.
 
 ```{r comparison, eval=FALSE}
-fits <- setNames(lapply(supply_models, function(sm) {
-  if (sm == "bertrand") fit else estimate_model(sm)
-}), supply_models)
-comp <- bayes_compare(
-  bertrand = fits$bertrand, cournot = fits$cournot,
-  auction = fits$auction, monopolistic = fits$monopolistic,
-  prior_weights = model_priors
+fits <- list(
+  MC = estimate("monopolistic", prior = 1/3), B = fit, C = estimate("cournot"),
+  BF = estimate("bertrand", "fringe"), CF = estimate("cournot", "fringe"),
+  BS = estimate("bertrand", "stackelberg"), CS = estimate("cournot", "stackelberg")
 )
+lapply(fits, function(f) f@stanfit$diagnostic_summary())
+prior <- c(MC = 1/3, B = 1/9, C = 1/9, BF = 1/9, CF = 1/9, BS = 1/9, CS = 1/9)
+comp <- do.call(bayes_compare, c(fits, list(prior_weights = prior,
+                                           bridge_repetitions = 3L)))
+comp[, c("model", "logml", "logml_sd", "numerical_status")]
+stopifnot(all(comp$numerical_status == "complete"))
 w <- bayes_weights(comp, "bridge")
 ```
 
-Default collapsed-quality fits do **not** supply LOO/WAIC or stacking weights.
-Bridge evidence is the demonstrated route; switching to sampled quality or a
-different likelihood just to obtain an old scoring example would change the
-analysis. Supported predictive-scoring units are described in `?bayes_compare`;
-one market does not create meaningful held-out market clusters by naming them.
+Bridge sampling estimates the marginal likelihood, which averages the
+likelihood over a game's parameter prior. Multiplying that evidence by
+the prior probability of the game and normalizing across the seven games
+gives the posterior probabilities. Inspect the repeated log evidence
+estimates for numerical instability. Keep every positive-prior candidate
+in the comparison and investigate incomplete fits before averaging.
 
-Every positive-prior candidate needs finite evidence before model probabilities
-exist. Do not renormalize surviving candidates or substitute stacking when a
-bridge calculation fails. Finite evidence alone does not establish numerical
-accuracy: inspect bridge repetitions/uncertainty and each sampler's diagnostics.
-
-```{r model-average, eval=FALSE}
-plans <- lapply(fits, posterior_policy_draws, n_draws = 200L, seed = 701)
-plans$bertrand <- plan
-sims <- Map(function(f, p) simulate(f, merger, draw_plan = p, mc.cores = 1L),
-            fits, plans)
-set.seed(702)
-avg <- bayes_avg(sims[names(w)], weights = w, n_draws = 1000L)
-calcPriceDelta(avg, market = TRUE, index = "paasche")
-sapply(avg@metadata$source_attrition,
-       function(a) c(requested = a$requested, eligible = a$common_eligible))
+```{r estimates, echo=FALSE}
+knitr::kable(data.frame(
+  Game = models[1:7],
+  Prior = sprintf("%.2f%%", 100 * c(1/3, rep(1/9, 6))),
+  Posterior = sprintf("%.2f%%", 100 * snapshot$probability[1:7]),
+  Effect = sprintf("%.2f%%", snapshot$mean_pct[1:7])),
+  align = c("l", "r", "r", "r"),
+  caption = "Philadelphia in 1960. Effect is the posterior mean change in the deposit-rate index.")
 ```
 
-The pooled valid count does not erase failures in source models. Inspect the
-requested/eligible source counts and warnings: averaging can condition on
-eligible draws within models while retaining the original mixture weights. A
-positive-weight model with no eligible draw is an error. `?bayes_avg` documents
-that distinction. Posterior dispersion describes economic uncertainty;
-Monte Carlo error describes finite computation. Neither substitutes for checking
-model assumptions and identification.
+## Average the distributions
+
+Bayesian model averaging combines the conditional distributions of the
+merger effect using the evidence for each game. For data \(D\) and games
+\(m\),
+
+\[
+p(\Delta \mid D) = \sum_m p(\Delta \mid D,m)\Pr(m \mid D).
+\]
+
+**Within a game**, dispersion reflects uncertain demand and, where
+applicable, which banks play strategic roles. **Across games**, uncertainty
+comes from disagreement over the effect of ownership. Independence places
+all its mass at zero, even though banks earn positive margins.
+
+```{r averaging, eval=FALSE}
+plans <- Map(function(f, i) posterior_policy_draws(f, n_draws = 200L,
+                                                  seed = 19091L + i),
+             fits, seq_along(fits))
+plans$B <- plan
+sims <- Map(policy, fits, plans)
+means <- vapply(sims, function(s) mean(effects(s)), numeric(1))
+sum(w * means[names(w)])  # exact weighted mean of the simulated effects
+set.seed(702)
+avg <- bayes_avg(sims[names(w)], weights = w, n_draws = 4000L)
+quantile(effects(avg), c(.025, .5, .975))
+```
+
+`bayes_avg()` resamples draws to approximate the mixture. Its quantiles can
+vary with the resampling seed. The figure uses the paper's saved posterior
+means and quantiles based on 200 valid policy draws per game.
+
+```{r posterior-intervals, echo=FALSE, fig.width=7, fig.height=3.9, fig.alt="Means and central 95 percent intervals for seven merger forecasts and their model average. Independence puts all mass at zero. The average spans minus 25.38 percent to zero."}
+par(mar = c(3.7, 10.7, .6, 1), mgp = c(2, .55, 0), tcl = -.25, las = 1)
+y <- 8:1
+ink <- c(rep("#216579", 7), "#AB4219")
+plot(NULL, xlim = c(-31, 5), ylim = c(.5, 8.5), axes = FALSE, ylab = "",
+     xlab = "Change in the deposit-rate index (%)")
+ticks <- seq(-30, 5, 5)
+abline(v = ticks, col = "#E4E9EC")
+abline(v = 0, col = "#76818C", lty = 2)
+abline(h = 1.5, col = "#CED7DB")
+axis(1, at = ticks, cex.axis = .85)
+axis(2, at = y, labels = models, tick = FALSE, cex.axis = .82)
+segments(snapshot$lower_pct, y, snapshot$upper_pct, y, col = ink, lwd = 3)
+points(snapshot$mean_pct, y, pch = 21, cex = 1.3, bg = ink, col = "white")
+```
+
+**Dots show posterior means and lines span the 2.5th to 97.5th percentiles.**
+The model average has a wider interval, **−25.38% to zero**, than the
+Bertrand forecast. A single-game analysis would miss the large probability
+of no change at all.
+
+[How much does additional information matter?](information-sets.html)
+asks whether a longer history or evidence from other markets settles this
+disagreement. The [saved estimates](https://github.com/luciu5/mergerBayes/tree/ca3820039e63121473316b6f3a4e53a4d5263657/results/banking/banking_operating_v3_relative_spec14_20261030)
+and [exhibit extraction script](https://github.com/luciu5/antitrustBayes/blob/main/doc/validation/merger_companion_exhibits.R)
+document the numbers used in both guides.

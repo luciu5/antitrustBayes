@@ -345,7 +345,12 @@ setMethod(
 #' @param object A \code{BayesSim} object.
 #' @param prodIndex Numeric vector of product indices forming the candidate
 #'   market.
-#' @param ssnip SSNIP threshold. Default 0.05.
+#' @param ssnip Signed threshold for the hypothetical monopolist or
+#'   monopsonist test. The default \code{0.05} describes an output price
+#'   increase. In an input market, use \code{-0.05} to test a five percent
+#'   reduction in the rate paid to suppliers. With \code{posterior = TRUE},
+#'   compare the returned length with \code{object@@n_draws} and inspect
+#'   missing results before reporting a frequency.
 #' @param market Which market(s). Default \code{NULL} (first).
 #' @param posterior Logical. If \code{TRUE}, return the full logical vector
 #'   of per-draw results.

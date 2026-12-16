@@ -62,7 +62,12 @@ bayes_sim(
 \item{ownerPost}{A post-counterfactual ownership vector or matrix, an
 \code{antitrust::Counterfactual}, or a named list of either, one per
 simulation unit. It may be omitted for native exact hard-role cost-only
-counterfactuals supplied through \code{mcDelta}.}
+counterfactuals supplied through \code{mcDelta}. An unnamed vector gives
+one firm ID per product in row order. A named vector updates only the
+products it names, in any order. Names must match unique, nonempty product
+labels in every selected unit. Supply \code{labels} when firm IDs repeat
+and the default labels are ambiguous. Use a list keyed by unit or market
+for different updates across units.}
 
 \item{n_draws}{Number of posterior draws to simulate. By default, uses at
 most 200 draws.}

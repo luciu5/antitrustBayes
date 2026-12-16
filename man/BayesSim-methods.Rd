@@ -63,7 +63,12 @@ Default \code{FALSE}.}
 \item{prodIndex}{Numeric vector of product indices forming the candidate
 market.}
 
-\item{ssnip}{SSNIP threshold. Default 0.05.}
+\item{ssnip}{Signed threshold for the hypothetical monopolist or
+monopsonist test. The default \code{0.05} describes an output price
+increase. In an input market, use \code{-0.05} to test a five percent
+reduction in the rate paid to suppliers. With \code{posterior = TRUE},
+compare the returned length with \code{object@n_draws} and inspect
+missing results before reporting a frequency.}
 
 \item{...}{Additional arguments passed to \code{antitrust::calcPriceDelta}.}
 

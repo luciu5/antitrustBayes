@@ -75,3 +75,6 @@ tmp_lib/
 
 # Local documentation previews.
 /.scratch/pkgdown/
+
+# Local merger-recovery replays and development libraries.
+/.scratch/merger-recovery-*/

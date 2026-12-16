@@ -75,6 +75,8 @@ Collate:
     'priors.R'
     'restriction_comparison.R'
     'simulate.R'
+    'simulate_execution.R'
+    'simulate_native.R'
     'stackelberg_bayes.R'
     'stackelberg_bridge.R'
     'stackelberg_comparison.R'

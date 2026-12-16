@@ -10,6 +10,21 @@ setOldClass(c("bayes_market", "list"))
 #' \code{antitrust::StructuralFit}; \code{BayesLogit} stores a Stan-estimated
 #' posterior and \code{BayesSpecifiedFit} stores directly supplied draws.
 #'
+#' @details
+#' Specification 14 fits retain their original combined share residuals.
+#' New Gaussian relative-share fits in specification 15 default to
+#' \code{share_residual_model = "demand_shock"}. To estimate the original
+#' model, use \code{share_residual_model = "combined"} in
+#' \code{\link{bayes_est}}. A change in likelihood requires new estimation
+#' and evidence. Separately, \code{demand_anchoring = "observed"} in
+#' \code{\link{bayes_sim}} conditions a policy on observed shares.
+#' A compatible fit can be reused for that change alone.
+#'
+#' The default CmdStanR backend and optional Nutpie backend store different
+#' sampler objects. Use \code{\link{posterior_policy_draws}} to construct
+#' reusable policy states. See \code{\link{bayes_compare}} for the source,
+#' data, prior and backend requirements for saved-fit evidence.
+#'
 #' @slot data A \code{data.frame} containing the observed market data.
 #' @slot supply_model Integer identifying the supply model.
 #' @slot demand_model Character demand-system identifier.

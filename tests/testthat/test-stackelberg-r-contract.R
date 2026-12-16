@@ -354,9 +354,9 @@ test_that("specified Stackelberg simulation uses the native one-step route", {
 test_that("native named ownership updates products rather than positions", {
   owners <- c("a", "b", "c")
   products <- c("p1", "p2", "p3")
-  expect_identical(.stack_native_owner(c(p3 = "a", p1 = "b"), owners, products),
+  expect_identical(.simulation_owners(c(p3 = "a", p1 = "b"), owners, products),
                    c("b", "b", "a"))
-  expect_error(.stack_native_owner(c(p2 = "a", p2 = "c"), owners, products),
+  expect_error(.simulation_owners(c(p2 = "a", p2 = "c"), owners, products),
                "unique product labels")
 })
 

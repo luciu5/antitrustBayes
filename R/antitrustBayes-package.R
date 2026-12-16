@@ -5,24 +5,29 @@
 #' package. Provides posterior distributions of price effects,
 #' consumer welfare changes, and other competition metrics.
 #'
-#' The package provides three main entry points:
-#' \describe{
-#'   \item{\code{\link{bayes_est}}}{Estimate a Bayesian supply-and-demand
-#'     model using Stan MCMC sampling.}
-#'   \item{\code{\link{bayes_specify}}}{Construct a Bayesian structural fit
-#'     from directly supplied parameter draws.}
-#'   \item{\code{\link[stats]{simulate}}}{Apply an \pkg{antitrust}
-#'     counterfactual across posterior draws. \code{\link{bayes_sim}} is a
-#'     convenience wrapper around this S4 method.}
-#' }
+#' The package accompanies Charles Taragin,
+#' \href{https://github.com/luciu5/mergerBayes}{Conduct Learning, Limited
+#' Evidence, and the Effects of Mergers and Tariffs}. That repository
+#' provides the paper's inputs, replication scripts and results.
 #'
-#' Start with \code{vignette("pnb-merger", package = "antitrustBayes")}
-#' for a supplied-state merger without Stan. The optional
-#' \code{vignette("posterior-workflow", package = "antitrustBayes")}
-#' covers estimation and paired policy states; its inference and evidence
-#' chunks are not executed during documentation builds. Use
-#' \code{vignette("supply-and-demand", package = "antitrustBayes")}
-#' for model assumptions and units.
+#' Follow the guides in order with
+#' \code{vignette("pnb-merger", package = "antitrustBayes")} and the
+#' corresponding names below. For a copy installed without vignettes, see
+#' the \href{https://github.com/luciu5/antitrustBayes#installation}{guide installation instructions}.
+#' \enumerate{
+#'   \item \code{pnb-merger} compares conduct assumptions using
+#'     \code{\link{bayes_specify}} and \code{\link{bayes_sim}} without Stan.
+#'   \item \code{supply-and-demand} uses \code{\link{conduct_distance}}
+#'     to explore what margins reveal about conduct.
+#'   \item \code{posterior-workflow} combines \code{\link{bayes_est}},
+#'     \code{\link{bayes_compare}} and \code{\link{bayes_avg}} to estimate
+#'     merger effects under model uncertainty.
+#'   \item \code{information-sets} compares forecasts as additional
+#'     markets and periods become available.
+#' }
+#' The guides build without sampling or evidence calculations. The
+#' \href{https://github.com/luciu5/antitrustBayes/blob/main/doc/estimation_reference.md}{technical reference}
+#' covers sampler choices, priors and saved-fit compatibility.
 #'
 #' @name antitrustBayes-package
 #' @aliases antitrustBayes

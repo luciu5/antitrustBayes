@@ -1,8 +1,8 @@
 ---
-title: "Demand, conduct, and posterior policy states"
+title: "Learning about firm conduct"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Demand, conduct, and posterior policy states}
+  %\VignetteIndexEntry{Learning about firm conduct}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -11,186 +11,180 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
-Which assumptions connect market observations to a merger prediction? This
-reference explains demand, conduct, and the posterior state retained in policy
-calculations. Start with the executable [PNB example](pnb-merger.html) ([source](https://github.com/luciu5/antitrustBayes/blob/main/vignettes/pnb-merger.Rmd)); the
-optional [posterior workflow](posterior-workflow.html) ([source](https://github.com/luciu5/antitrustBayes/blob/main/vignettes/posterior-workflow.Rmd)) shows estimation and
-paired scenarios. The only computation here is a small deterministic
-conduct-information example; no inference or statistical validation runs.
+In [Simulating a bank merger](pnb-merger.html), the same banks and the same
+merger produced a 3.17% deposit-rate decline under Bertrand competition and
+no decline under monopolistic competition. Can we tell which account of
+competition is more credible before the merger? Start by comparing **margins
+at small and large firms**.
 
-## Units and market-side conventions
+## Why can several games explain the same observations?
 
-Logit observes quantity shares. CES estimation also observes quantities and
-converts them to revenue shares for supply equations. Write $s_j$ for an
-unconditional quantity share, $r_j$ for an unconditional revenue share, and
-$s_0,r_0$ for their outside shares. Conditional inside shares satisfy
-$s_j=(1-s_0)s_{j|I}$ and $r_j=(1-r_0)r_{j|I}$. A firm's share sums the shares
-of **all its products**; product share alone is insufficient for multiproduct
-conduct.
+Imagine observing one bank with a positive margin. A high margin could
+reflect customers who rarely switch banks when rates change. It could
+also reflect a bank that expects to recapture departing depositors at its
+other products. Both explanations can fit the margin, but they have
+different implications for an acquisition.
 
-Output-market Lerner margins are $m_j=(p_j-c_j)/p_j$, with marginal cost $c_j$.
-In an input deposit market the positive markdown instead is
-$m_j=(v_j-p_j)/p_j$, where $v_j$ is the value-of-funds primitive and $p_j$ is
-the deposit rate. Markdown ratios can exceed one. A lower output price benefits
-buyers; a lower deposit rate harms depositors. Level-rate changes and relative
-rate changes have different units.
+Write $d_j$ for the absolute margin in price units. For deposits it is the
+bank's value of funds less the rate it pays, $v_j-p_j$. For an output
+product it is price less marginal cost, $p_j-c_j$. The package takes
+**proportional** margins $m_j=d_j/p_j$, so a positive observed rate and
+markdown ratio give $d_j=p_jm_j$.
 
-The Bayesian Logit parameter $\alpha$ is a **positive magnitude**. The output
-utility slope is $-\alpha$; the input utility slope is $+\alpha$. This differs
-from the signed output-Logit slope in `antitrust`. Current CES estimation
-supports output markets only; Logit supports input and output markets.
+In four elementary Logit models, a common price sensitivity $\alpha>0$
+scales the inverse margin. For product $j$ of firm $f$,
 
-## Demand and outside normalization
+$$
+\frac{1}{d_j}=\alpha\,g_C(S_f,s_0).
+$$
 
-For output Logit, normalized choice probabilities have the form
+Here $C$ denotes conduct, $S_f$ the firm's share of all quantities,
+and $s_0$ the outside share. Add up all the firm's products. If its share
+among the observed sellers is 25% and the outside share is 20%, its
+unconditional share is $0.25(1-0.20)=0.20$.
+
+At a single share, each model can choose an $\alpha$ to match an observed
+margin. With two different shares, taking the ratio of the two inverse
+margins cancels $\alpha$. Now the **shape** of $g_C$ matters.
+
+## What does variation in firm size reveal?
+
+Each curve below shows an inverse margin at the same price sensitivity.
+Moving down a curve means a *larger* margin. Each point represents a
+possible firm share in a market with a 20% outside share.
+
+```{r inverse-margins, fig.width=7, fig.height=4.1, out.width="100%", fig.alt="The inverse margin is flat for monopolistic competition. It falls with firm share under auction, Bertrand and, most steeply at small shares, Cournot conduct."}
+library(antitrustBayes)
+share <- seq(.001, .5, length.out = 200)
+games <- c("monopolistic", "auction", "bertrand", "cournot")
+curves <- sapply(games, function(game) {
+  vapply(share, conduct_schedule, numeric(1), model = game, s0 = .2)
+})
+colors <- c("#654397", "#A64C00", "#006859", "#1557A0")
+par(mar = c(4, 4, 1, 1), las = 1)
+matplot(100 * share, curves, type = "l", lty = 1:4, lwd = 2.6,
+        col = colors, xlim = c(0, 83), ylim = c(.2, 1.06), xaxt = "n",
+        xlab = "Firm quantity share (%)", ylab = "Inverse margin (alpha = 1)",
+        bty = "l")
+axis(1, at = seq(0, 50, by = 10))
+text(51, curves[nrow(curves), ],
+     c("Monopolistic competition", "Second-score auction", "Bertrand", "Cournot"),
+     adj = 0, col = colors, cex = .85)
+```
+
+Under monopolistic competition the margin is constant at $1/\alpha$.
+Under Bertrand, a firm that raises an output price loses fewer sales
+outside its portfolio when its share is large. Its inverse margin falls as
+$1-S_f$. In Cournot competition the firm takes rivals' quantities as given.
+The inverse margin scales with $s_0/(s_0+S_f)$, so the availability of an
+outside option matters directly. In a second-score auction the corresponding
+schedule is $S_f/[-\log(1-S_f)]$.
+
+If firms are all tiny, every curve is close to one. If firms are all the
+same size, every model predicts the same ratio of one across firms.
+Variation in size helps most when the implied differences in margins are
+large compared with measurement error.
+
+### How an unknown outside share can hide the difference
+
+Take a Bertrand market with four observed firms. How closely can Cournot
+fit the same inverse margins? First let Cournot choose its price sensitivity
+alone, then let it choose the outside share as well.
+
+```{r conduct-information}
+q <- c(.03, .08, .15, .25)
+fixed <- conduct_distance(q, "bertrand", "cournot", s0_k = .2,
+                          profile_s0 = FALSE)
+profiled <- conduct_distance(q, "bertrand", "cournot", s0_k = .2,
+                             profile_s0 = TRUE)
+round(data.frame(
+  outside_share = c(fixed$s0_l, profiled$s0_l),
+  price_sensitivity = c(fixed$alpha_l, profiled$alpha_l),
+  distance = c(fixed$distance, profiled$distance),
+  row.names = c("Fixed", "Profiled")
+), 5)
+```
+
+The distance falls from **0.03346 to 0.00202**, about 94%. The best
+Cournot fit uses an outside share of 49%, the largest feasible value
+because the four unconditional shares already sum to 51%. At the original
+20% outside share, other inside firms could account for the remaining 29%.
+Holding these unconditional shares fixed isolates the adjustment in the
+Cournot schedule. Profiling Bertrand instead would have no effect because
+its schedule has no direct $s_0$ term at fixed $S_f$.
+
+`conduct_distance()` measures a weighted squared discrepancy under a
+Gaussian approximation. Smaller values mean the comparison model can
+imitate the target more closely. The 94% reduction describes this
+discrepancy, not a change in the probability of Cournot conduct. Actual
+estimation uses noisy margin information and conditional inside shares, so
+uncertainty about $s_0$ also affects the conversion to $S_f$.
+
+## Which distinction matters most for a merger?
+
+Imagine ruling out independent behavior but still being unsure whether
+banks choose prices or quantities. Both strategic models give the new
+owner a reason to internalize diversion. If their predicted rate changes
+cluster together, distinguishing the two games will move the forecast less
+than ruling out the model that predicts zero. The size of that gain depends
+on both the predicted effects and the probability assigned to each model.
+
+The [paper](https://github.com/luciu5/mergerBayes) considers eight games
+in its synthetic experiment.
+
+| Conduct class | Models |
+|:--|:--|
+| Strategic independence | Monopolistic competition |
+| Procurement | Second-score auction |
+| Price setting | Bertrand, Bertrand core–fringe, Bertrand Stackelberg |
+| Quantity setting | Cournot, Cournot core–fringe, Cournot Stackelberg |
+
+In a **core–fringe** game, only the core acts strategically. In a
+**Stackelberg** game, leaders anticipate the responses of strategic
+followers. A small fringe or weak follower responses can make baseline
+margins hard to distinguish from those in a simultaneous game. The
+[coordination package](https://github.com/luciu5/coordination) implements
+these games. A second-score auction describes competition for contracts.
+The paper excludes it from the banking application, leaving seven candidates.
+
+The [posterior workflow](posterior-workflow.html) shows how to weight these
+explanations and average their predictions. The
+[information comparison](information-sets.html) asks how much the forecast
+changes as an investigator learns more.
+
+## Connecting the example to estimation
+
+**Logit.** With quality $b_j$ and a common inside intercept $\mu$, the
+outside option has utility zero and output demand is
 
 $$
 s_j=\frac{\exp(b_j-\alpha p_j+\mu)}
  {1+\sum_l\exp(b_l-\alpha p_l+\mu)}.
 $$
 
-The outside utility is zero. For input Logit, replace $-\alpha p_j$ with
-$+\alpha p_j$. Product quality and the market-level normalization determine
-attractiveness as well as price sensitivity.
+For deposits, replace $-\alpha p_j$ with $+\alpha p_j$. The package uses
+a positive sensitivity magnitude in both markets. Relative-share estimation
+uses contrasts of log conditional inside quantity shares. A common level
+drops out, so the outside share can depend heavily on its prior. The fitted
+outside share determines a market-period intercept at the reference prices.
 
-A CES revenue-share representation uses positive quality weights $a_j$ and
-$\gamma>1$, with $r_j$ proportional to $a_jp_j^{1-\gamma}$, including an
-outside good at price $p_0$. Quantity shares follow by dividing revenue shares
-by prices and renormalizing. The weights are not numerically interchangeable
-with Logit quality coefficients. If $\bar p_I$ is the inside
-quantity-weighted price, outside quantity and revenue shares are related by
+**CES.** For output demand, revenue shares $r_j$ are proportional to
+$a_jp_j^{1-\gamma}$, with positive weights $a_j$ and elasticity $\gamma>1$.
+Divide by prices and renormalize to get quantity shares. If $p_0$ is the
+outside price and $\bar p_I$ the inside quantity-weighted price, then
+$r_0=s_0p_0/[s_0p_0+(1-s_0)\bar p_I]$. Use firm **revenue shares** and
+$r_0$ with `conduct_schedule(..., demand_model = "ces")`. It returns an
+inverse proportional margin here. Matching a Logit slope at one price with
+`wtp_convert()` gives a local comparison only.
 
-$$
-r_0=\frac{s_0p_0}{s_0p_0+(1-s_0)\bar p_I}.
-$$
+**Residuals and policy.** The paper uses combined residuals and conditions
+policy calculations on observed shares. For new relative Gaussian fits,
+the package default separates persistent quality, period demand shocks
+and independent measurement error. The default policy simulation retains
+quality and period demand from the posterior and solves a new baseline.
+A single snapshot can leave the split between demand and measurement
+error sensitive to priors. See `?bayes_est` and `?posterior_policy_draws`.
 
-Consequently, a market-shared outside quantity share can imply different outside
-revenue shares over time when prices change. The outside price must use the
-same units as inside prices. The estimated outside share is latent, not a
-supplied empirical market-penetration observation.
-
-## What the posterior and a policy plan retain
-
-The current Gaussian relative-share likelihood uses orthonormal contrasts of
-log conditional inside **quantity** shares. It removes their common level;
-it does not observe aggregate inside-market attractiveness. Persistent product
-quality is centered within its market and shared across periods. Under the
-default collapsed parameterization, it is integrated during inference and
-recovered conditionally when constructing a policy plan.
-
-Specification 15's default `share_residual_model = "demand_shock"` additionally
-separates period demand shocks from independent measurement error. Joint
-share/margin dependence belongs to the prescribed likelihood; independent
-measurement noise is a separate observation component. The measurement SD has
-a configurable Lognormal prior with median .10 and log SD .5. A snapshot need
-not identify the demand/measurement variance split well; apparent precision
-can depend on those priors.
-
-`posterior_policy_draws()` jointly retains the parameter draw, persistent
-quality, recovered period demand, outside-share normalization and any latent
-role realization. The derived market-year intercept reproduces that draw's
-outside share at reference prices; relative-share fits have no free intercept
-prior. Policy demand keeps quality **plus period demand**, while measurement
-noise stays in the observation model. These are states for the fitted period,
-not fresh shocks drawn independently for each scenario.
-
-Estimated-fit simulation defaults to `demand_anchoring = "latent_quality"`.
-It reconstructs a pre-policy equilibrium, which generally differs from observed
-prices/shares, then measures the policy change from that same draw's baseline.
-Reusing one plan aligns states across scenarios. Explicit `"observed"` retains
-the older conditional observed-share calibration and does not change inference
-or model weights. Supplied-state fits have their own calibration route and no
-estimated quality posterior.
-
-Compatible specification-14 fits keep their original residual interpretation.
-New fits can explicitly select `"combined"`; absolute-share likelihoods retain
-their original residual model. New-model weights require new inference and
-evidence. See `?bayes_est`, `?posterior_policy_draws` and `?bayes_sim` for the
-supported configurations and state contracts.
-
-## Conduct and portfolio first-order conditions
-
-Let $S_f=\sum_{l\in\mathcal J_f}s_l$ and
-$R_f=\sum_{l\in\mathcal J_f}r_l$ denote unconditional firm shares. The table
-expresses the standard output-market proportional margins. The input Logit
-route uses the positive markdown and input-price sign convention above.
-
-| Conduct | Logit margin $m_j$ | CES margin $m_j$ |
-|:--|:--|:--|
-| Monopolistic competition | $1/(\alpha p_j)$ | $1/\gamma$ |
-| Bertrand | $1/\{\alpha p_j(1-S_f)\}$ | $1/\{\gamma-(\gamma-1)R_f\}$ |
-| Cournot | $(s_0+S_f)/(\alpha p_js_0)$ | $1/\gamma+(\gamma-1)R_f/[\gamma\{1+(\gamma-1)r_0\}]$ |
-| Second-score auction | $-\log(1-S_f)/(\alpha p_jS_f)$ | $1-(1-R_f)^{1/(\gamma-1)}$ |
-
-Bertrand firms choose portfolio prices and internalize recaptured sales.
-Cournot firms choose quantities and account for inverse demand. Monopolistic
-competition uses perceived own demand, holding the aggregate denominator/index
-fixed. Auction conduct describes competition for contracts with a second-score
-payment rule. An institution must support that interpretation; it is not an
-automatically plausible model of every retail deposit market. The default
-banking candidate prior therefore downweights it.
-
-Nash bargaining is an additional API option, outside the baseline banking
-candidate set. Let $\beta$ be buyer-side bargaining power and
-$\kappa=\beta/(1-\beta)$. Its schedules are
-
-$$
-m_j^{\mathrm{Logit}}=
- \frac{-\log(1-S_f)}{\alpha p_j\{\kappa S_f-(1-S_f)\log(1-S_f)\}},
-\qquad
-m_j^{\mathrm{CES}}=\frac{1-\beta}{\gamma-(\gamma-1)R_f}.
-$$
-
-The Bayesian multiproduct Logit bargaining schedule intentionally differs from
-`antitrust`'s registered product-level bargaining system, so that case retains
-its explicit Bayesian conduct class. CES bargaining scales its Bertrand
-schedule; free demand scale and bargaining power can be confounded. The baseline
-power prior is neutral on $[0,.9999)$; a high-power prior is a sensitivity choice.
-Model-specific recovery and cost/value-of-funds conventions remain fixed when
-comparing policy anchoring.
-
-## Local conversions are not global equivalence
-
-Logging multiplicative utility with Fréchet taste shocks gives Gumbel errors
-and a **log-price** utility index. It preserves the CES choice probabilities;
-replacing log price by price changes the demand model. For an output market,
-matching the CES log-price derivative to linear-price Logit at one reference
-price gives
-
-$$
-\alpha=(\gamma-1)/p_{\mathrm{ref}}.
-$$
-
-This is a local reference-price comparison. At unequal product prices the local
-derivatives differ by product, so the formula cannot make a single common-alpha
-Logit globally equivalent to CES. `?wtp_convert` uses a reference-price
-conversion; it is not a theorem about identical substitution or merger effects.
-
-## What share geometry can reveal about conduct
-
-One inverse-margin observation can often be matched by changing a demand scale.
-Different firm shares reveal the shape of a conduct schedule, but uncertainty
-about the outside share can make distinct schedules harder to separate. Reuse
-a small deterministic schedule geometry to compare known and profiled outside
-shares:
-
-```{r conduct-information}
-library(antitrustBayes)
-q <- c(.03, .08, .15, .25)
-known <- conduct_distance(q, "cournot", "bertrand", s0_k = .2,
-                          profile_s0 = FALSE)
-unknown <- conduct_distance(q, "cournot", "bertrand", s0_k = .2,
-                            profile_s0 = TRUE)
-c(known_outside = known$distance, profiled_outside = unknown$distance)
-```
-
-Here the two distances agree to the displayed precision. Profiling enlarges
-the comparison model's choices, so the minimized distance cannot increase; it
-need not fall strictly for every share geometry. This Gaussian/KL approximation describes local information,
-not posterior model recovery or statistical coverage. Firm shares must be
-jointly feasible: `sum(q) <= 1-s0` (tolerance `1e-8`); `q` may enumerate only a
-subset of firms. A profiled outside share is bounded by `1-sum(q)`.
-
-Use `?conduct_information_matrix` for pairwise comparisons and
-`?conduct_validation` for a separately requested, potentially expensive Monte
-Carlo study. Neither is required for the merger workflows.
+The package also supports bargaining when the institution warrants it.
+The [technical reference](https://github.com/luciu5/antitrustBayes/blob/main/doc/estimation_reference.md)
+gives margin formulas, prior and sampler choices, and saved-fit conventions.

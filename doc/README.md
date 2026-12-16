@@ -1,9 +1,25 @@
 # Development and evidence index
 
-For public package use, start with the [supplied-state PNB guide](../vignettes/pnb-merger.Rmd),
-then the optional [posterior workflow](../vignettes/posterior-workflow.Rmd) and
-[model reference](../vignettes/supply-and-demand.Rmd). These guides do not run
-inference or bridge sampling during documentation builds.
+Start with [Simulating a bank merger](../vignettes/pnb-merger.Rmd),
+then [Learning about firm conduct](../vignettes/supply-and-demand.Rmd) and
+[Estimating merger effects under model uncertainty](../vignettes/posterior-workflow.Rmd).
+[How much does additional information matter?](../vignettes/information-sets.Rmd)
+connects the package with the mergerBayes paper. The guides build without
+inference or bridge sampling. The [exhibit script](validation/merger_companion_exhibits.R)
+checks the [banking summaries](../inst/extdata/pnb-posterior.csv) against the
+selected paper results. See the [estimation and policy reference](estimation_reference.md)
+for the model equations, priors, backend choices and saved-fit conventions.
+
+Conventional and native posterior simulations share unit preparation, draw
+execution and failure reporting. Named ownership vectors update products by
+label. See the [simulation regressions](../tests/testthat/test-simulation-pipeline.R)
+for panel selection, exact roles, ambiguous labels and failed draws.
+
+The [December 15 merger recovery replay](validation/merger_recovery_20261215.md)
+compares predicted and true price indices using six sealed fits. Demand shocks
+improved both Paasche measures for the two Logit fixtures. CES results varied
+by index. This simulation study uses posterior demand states. The paper uses
+combined residuals and observed-share conditioning.
 
 Logit and CES relative-share fits use an exact Gaussian calculation whenever
 the same quality groups occur once in each period. Markets can have different
@@ -126,7 +142,7 @@ do not retroactively change saved fits or establish universal HMC improvement.
 | Sampler backends and paired validation | [backend adapters](../R/sampler_backend.R), [closeout summary](validation/nutpie_closeout_summary.md), [closeout protocol](validation/nutpie_closeout_protocol.md), [original paired results](validation/nutpie_backend_results.md), [evidence contract](validation/nutpie_evidence_design.md) | `sampler-backend|nutpie|backend-policy-equivalence|evidence-availability` |
 | Quality/intercept reconstruction | [quality](../R/posterior_quality.R), [collapse contract](market_intercept_collapse_plan.md) | `posterior-quality|market-intercept-collapse` |
 | Evidence and exact-k comparison | [comparison](../R/bma.R), [model universe](../R/model_universe.R), [conditional k](../R/conditional_k.R) | `bma|model-universe|restriction-comparison|conditional-k` |
-| Policy states and counterfactuals | [draw plans](../R/posterior_draw_contract.R), [usage](statistical_toolkit_usage.md), [tariff contract](tariff_posterior_reuse_plan.md) | `posterior-policy-models|latent-quality-simulation|simulate-dispatch` |
+| Policy states and counterfactuals | [draw plans](../R/posterior_draw_contract.R), [usage](statistical_toolkit_usage.md), [tariff contract](tariff_posterior_reuse_plan.md) | `simulation-pipeline|posterior-policy-models|latent-quality-simulation|simulate-dispatch` |
 | Conduct and cross-package models | [conduct](../R/conduct.R), [Stackelberg map](stackelberg_implementation_map.md) | `conduct|stackelberg-r-contract` |
 
 `antitrust` owns common structural/counterfactual machinery; `coordination` owns

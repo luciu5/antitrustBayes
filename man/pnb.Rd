@@ -10,7 +10,8 @@ A data frame with 39 rows and 5 columns:
 \item{bank}{Character. Bank name.}
 \item{group}{Character. Holding company identifier (top-holder RSSD ID).}
 \item{prices}{Numeric. Interest rate on deposits (percent).}
-\item{quantities}{Numeric. Total deposits (thousands of dollars).}
+\item{quantities}{Numeric. Total deposits in millions of dollars. The
+\code{insideSize} attribute gives the market total in dollars.}
 \item{margins}{Numeric. Positive price-normalized input markdown
 ratio. Values may exceed 1 in input markets.}
 }

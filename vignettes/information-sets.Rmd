@@ -1,0 +1,170 @@
+---
+title: "How much does additional information matter?"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{How much does additional information matter?}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+d <- read.csv(system.file("extdata", "pnb-posterior.csv",
+                          package = "antitrustBayes", mustWork = TRUE))
+samples <- c("Snapshot", "Market history", "Other markets", "Panel")
+avg <- subset(d, model == "BMA")
+mc <- subset(d, model == "MC")
+stopifnot(identical(avg$sample, mc$sample), nrow(avg) == 4, all(mc$mean_pct == 0))
+p <- mc$probability
+strategic <- avg$mean_pct / (1 - p)
+rivalry <- 100 * p * (1 - p) * (strategic / avg$sd_pp)^2
+exact <- vapply(seq_len(4), function(i) {
+  s <- subset(d, sample == avg$sample[i] & model != "BMA")
+  stopifnot(nrow(s) == 7, abs(sum(s$probability) - 1) < 1e-10)
+  100 * sum(s$probability * (s$mean_pct - avg$mean_pct[i])^2) / avg$sd_pp[i]^2
+}, numeric(1))
+stopifnot(all(round(rivalry, 1) == c(72.5, 53.1, 82.1, 85.4)),
+          all(round(exact, 1) == c(76.4, 56.8, 83.3, 85.7)))
+```
+
+An investigator assessing a bank merger has one year's deposit rates, balances
+and accounting margins. Would it be more useful to obtain the same banks'
+records over time or comparable records from other cities?
+
+For the proposed Philadelphia National Bank–Girard merger, the choice
+makes a striking difference. **Philadelphia's history predicts a 16.53%
+decline in the citywide deposit-rate index. Adding the histories of four
+other markets brings that forecast down to 5.37%.** Both forecasts concern
+the same banks, the same merger and the same year.
+
+This guide follows Charles Taragin's [*Conduct Learning, Limited Evidence,
+and the Effects of Mergers and Tariffs*](https://github.com/luciu5/mergerBayes/blob/ca3820039e63121473316b6f3a4e53a4d5263657/doc/mergerbayes.pdf),
+Tables 6 and 7. The [posterior workflow](posterior-workflow.html) shows how
+to estimate one of these forecasts in R.
+
+## What changes when the investigator adds records?
+
+Start with the 39 Philadelphia banks in 1960. The **snapshot** records a
+single cross section. The **market history** follows the market through
+1965. The **other markets** comparison uses one case-year snapshot each
+from Philadelphia, Lexington, Houston, Nashville and Phillipsburg. The
+snapshots come from different calendar years. The **panel** includes
+each city's available history, a total of 613 bank-years. Later records
+provide retrospective evidence. An investigator in 1960 could not have
+observed them.
+
+Each comparison keeps the 1960 Philadelphia market as the target. It asks
+what would have happened to the deposit rates of all 39 banks under
+common ownership of PNB and Girard, with no efficiencies. The Paasche
+index prices the predicted post-merger deposits at the new rates and at
+the observed rates. A negative effect means depositors earn less on that
+basket.
+
+The paper uses relative shares, the combined residual model and
+observed-share conditioning. In all four comparisons the prior gives one
+third of the probability to each of strategic independence, price setting
+and quantity setting. The last two classes each contain three games.
+The paper also studies procurement in its eight-game synthetic experiments,
+but excludes auctions in this banking application.
+
+```{r evidence}
+knitr::kable(data.frame(
+  Information = samples, Records = c(39, 204, 145, 613),
+  Independence = sprintf("%.2f%%", 100 * p),
+  Average = sprintf("%.2f%%", avg$mean_pct),
+  Strategic = sprintf("%.2f%%", strategic)),
+  align = c("l", rep("r", 4)),
+  caption = "Exhibit 1. Bank-years, posterior probability of independence and mean effects on the deposit-rate index. Average includes all seven games. Strategic conditions on the six games with rivalry.")
+```
+
+## Why does the forecast move?
+
+Under strategic independence, a bank takes the overall attractiveness of
+deposit offers as given. Even a bank earning a positive margin has no
+incentive to change its rate solely because ownership changes. Under
+rivalry, a bank that lowers its rate may send depositors to its new
+partner. The merged bank recaptures some of that business. A rate cut
+can therefore become more attractive.
+
+Notice how little the last column varies. Conditional on rivalry, all
+four forecasts imply declines of about 15% to 17%. The much larger
+difference in the model averages comes from the probability of a zero
+effect under independence. Because that model predicts exactly zero, the
+average effect equals the probability of rivalry times the mean effect
+conditional on rivalry. In the panel, a 35.41% probability of rivalry
+times a 15.17% decline gives a decline of roughly 5.37%.
+
+Philadelphia's history favors the strategic models. Elsewhere, especially
+in Houston, Nashville and Phillipsburg, independence better explains the
+observations. Pooling lets these other cities influence the forecast by
+assuming that the same conduct model applies across markets. A researcher
+should therefore ask whether the markets share relevant competitive
+institutions. More observations can make this assumption more consequential.
+
+## Which uncertainty is worth resolving?
+
+Consider two possible pieces of evidence. One settles whether the banks
+respond strategically to each other. The other goes further and identifies
+the exact game. How much would each improve the forecast?
+
+Under squared-error loss, the value of an answer is the expected reduction
+in posterior forecast variance. For each possible answer, compute the
+corresponding mean merger effect. The variance of those means, weighted
+by the probability of each answer, gives the variance resolved. Divide
+by total forecast variance to express the gain as a percentage. Even
+knowing the exact game leaves uncertainty about demand and possibly about
+which banks lead.
+
+```{r variance, fig.width=7, fig.height=3.7, fig.alt="Shares of variance resolved by rivalry and exact game. Snapshot 72.5 and 76.4 percent, history 53.1 and 56.8, other markets 82.1 and 83.3, panel 85.4 and 85.7."}
+par(mar = c(3.7, 7.9, 1.9, .6), mgp = c(2, .55, 0), tcl = -.25, las = 1)
+y <- 4:1
+ink <- c("#16586A", "#B54719")
+plot(NULL, xlim = c(0, 103), ylim = c(.55, 4.5), axes = FALSE, ylab = "",
+     xlab = "Posterior forecast variance resolved (%)")
+abline(v = seq(0, 100, 20), col = "#E4E9EC")
+axis(1, at = seq(0, 100, 20), cex.axis = .85)
+axis(2, at = y, labels = samples, tick = FALSE, cex.axis = .88)
+for (j in 1:2) {
+  value <- list(rivalry, exact)[[j]]
+  pos <- y + c(.16, -.16)[j]
+  segments(0, pos, value, pos, col = ink[j], lwd = 7, lend = "butt")
+  text(value, pos, sprintf("%.1f", value), pos = 4, cex = .82)
+}
+legend("top", inset = c(0, -.18), xpd = NA, horiz = TRUE, bty = "n",
+       legend = c("Strategic rivalry", "Exact game"), col = ink, lwd = 6, cex = .9)
+```
+
+**Exhibit 2.** Each bar measures the expected gain from a definitive
+answer. The exact-game bar includes the gain from resolving rivalry.
+
+With the panel, resolving rivalry accounts for **85.4%** of the forecast
+variance. Identifying the exact game raises this to **85.7%**. In
+Philadelphia's history alone, independence is already unlikely, so
+resolving rivalry removes a smaller share, 53.1%. Across the four
+comparisons, learning the exact game adds less than four percentage
+points beyond settling rivalry. The historical record may answer only
+part of either question. Evidence that a bank changed its terms in
+response to the other's offers would speak directly to the more valuable
+distinction.
+
+## Would the same evidence matter for tariffs?
+
+A tariff changes firms' costs even under strategic independence.
+The paper's synthetic experiments show why identifying the type of
+rivalry can then matter. Price and quantity setters can pass through
+different fractions of a cost increase and make different adjustments
+on untaxed products. The [trade package](https://github.com/luciu5/trade)
+provides tools for studying such interventions. For this merger,
+the largest gain from learning conduct comes from finding out **whether**
+the banks interact strategically.
+
+### Reading the evidence
+
+All 200 policy draws succeeded for every game and information set.
+The three smaller samples had no sampling divergences. Every panel
+fit had some, ranging from 3 to 22 per 72,000 retained draws. The paper
+retains those results with diagnostic review, including second-seed
+checks in [Supplement S.1.2](https://github.com/luciu5/mergerBayes/blob/ca3820039e63121473316b6f3a4e53a4d5263657/doc/mergerbayes-supplement.pdf).
+The [replication archive](https://github.com/luciu5/mergerBayes/tree/ca3820039e63121473316b6f3a4e53a4d5263657/results/banking/banking_operating_v3_relative_spec14_20261030)
+contains the saved policy summaries and model probabilities behind
+both exhibits.

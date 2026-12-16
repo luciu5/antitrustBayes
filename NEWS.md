@@ -1,5 +1,7 @@
 # antitrustBayes 0.3.0.9002
 
+- `simulate()` and `bayes_sim()` now match named ownership vectors by product label, including partial updates. Previously these names could be silently discarded. Use `unname(ownerPost)` for an intentionally positional assignment. Ambiguous product labels now raise an error for named updates.
+- Conventional and native simulations share draw execution and result assembly. Failure diagnostics identify the failed stage and posterior row across both routes.
 - Specification 15 adds `share_residual_model = "demand_shock"`, the default for new Gaussian relative-share Logit/CES fits. Persistent quality and period demand are distinct from independent measurement error; the measurement SD has a configurable Lognormal prior with median .10 and log SD .5. The variance allocation can remain prior-dependent.
 - `share_residual_model = "combined"` retains the original statistical model. Absolute-share fits continue using that model. Specification-14 saved fits retain their original meaning and verified frozen-kernel provenance; no saved posterior or evidence is relabeled.
 - Version-4 policy plans retain jointly recovered quality, period demand, measurement precision, outside shares and role realizations. Counterfactuals carry quality plus period demand through both equilibria; replicated observations include measurement noise. Explicit observed anchoring remains available.

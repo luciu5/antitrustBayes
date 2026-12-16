@@ -1,8 +1,8 @@
 ---
-title: "Simulate the PNB merger from supplied parameters"
+title: "Simulating a bank merger"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Simulate the PNB merger from supplied parameters}
+  %\VignetteIndexEntry{Simulating a bank merger}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -11,91 +11,129 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
-How would common ownership of Philadelphia National Bank and Girard Trust
-change deposit rates? This example uses the included PNB market and supplied
-structural parameters to solve that question. Lower deposit rates harm
-depositors: these are **input prices**, paid by banks.
+What would Philadelphia National Bank pay depositors if it acquired Girard
+Trust Corn Exchange Bank? In the example below, the market deposit-rate
+index falls about **3.17% under Bertrand competition**. Under monopolistic
+competition, the same merger leaves rates unchanged.
 
-You need basic R and an installed `antitrustBayes` package with compatible
-structural dependencies. Follow the
-[installation instructions](https://github.com/luciu5/antitrustBayes#installation).
-This guide needs no CmdStan binary, C++ toolchain or estimated fit. Optional
-estimation follows in [Estimate demand and compare merger scenarios](posterior-workflow.html) ([source](https://github.com/luciu5/antitrustBayes/blob/main/vignettes/posterior-workflow.Rmd));
-the [model reference](supply-and-demand.html) ([source](https://github.com/luciu5/antitrustBayes/blob/main/vignettes/supply-and-demand.Rmd)) explains the assumptions.
+Why would ownership matter? Before the merger, Philadelphia National can
+attract deposits from Girard by paying a higher rate. After the merger, a
+deposit that switches between them stays with the same owner. Raising the
+rate still costs the bank money on existing accounts, but attracts less new
+business for the combined firm. That weakens its incentive to bid for deposits.
 
-## Supply a structural state and solve the merger
+This guide uses [antitrustBayes](https://github.com/luciu5/antitrustBayes#installation)
+and supplied parameters. You can run every step without CmdStan.
 
-The packaged `pnb` data describes 39 banks. `prices` are deposit interest rates
-in percent; `quantities` are deposits in thousands of dollars. `margins` are
-positive price-normalized input markdowns and can exceed one. `group` identifies
-the owner of each bank's deposit product.
+## Set up the market
 
-Choose illustrative Logit price sensitivity `alpha = 1`, outside quantity share
-`s0 = .015`, and Bertrand conduct (`supply_model = 1L`). These are assumptions,
-not posterior estimates. The small outside share is not an observed data column.
+The `pnb` data describe 39 banks in 1960. Banks pay for deposits, so
+deposit rates are **input prices**. Lower rates hurt depositors.
+`prices` are interest rates in percent and `quantities` are deposits in
+millions of dollars. The `insideSize` attribute gives the total in dollars.
+Each margin is a positive markdown, the difference
+between the bank's value of funds and the rate it pays, divided by that rate.
+This ratio can exceed one. The `group` column identifies each product's owner.
 
-```{r merger}
+```{r market}
 library(antitrustBayes)
 data(pnb)
-params <- bayes_params(alpha = 1, s0 = .015, supply_model = 1L)
 market <- bayes_market(
   prices = pnb$prices, quantities = pnb$quantities, margins = pnb$margins,
   group = pnb$group, outside_price = 1, market_side = "input",
   insideSize = attr(pnb, "insideSize"), labels = pnb$bank
 )
-fit <- bayes_specify(params, market)
 owner_post <- pnb$group
 owner_post[owner_post == attr(pnb, "target")] <- attr(pnb, "acquirer")
 merger <- antitrust::counterfactual(ownership = owner_post)
-result <- simulate(fit, merger, n_draws = 1L, mc.cores = 1L)
 ```
 
-`bayes_specify()` creates a supplied-state fit without Stan. Its simulation
-uses the supplied parameters and observed market geometry; it does not invent
-an estimated quality posterior. The ownership change combines the banks named
-by the dataset's acquirer and target attributes.
+The bundled data support this illustration. The paper uses a later
+construction of the deposit rates and operating margins. See the
+[paper application](information-sets.html) for the distinction.
 
-## Read the merging banks' rates
+The merger changes ownership alone. Both deposit products remain available
+and the banks receive no efficiency gains.
 
-Use the documented `BayesSim` price matrices to display just those two banks:
+## Solve for rates under Bertrand competition
+
+Suppose depositors choose among banks and an outside option according to
+Logit demand. Set price sensitivity to `alpha = 1` and the outside share to
+`s0 = .015`. We assume these values for illustration. The data do not directly
+measure the outside share. With `supply_model = 1L`, each bank chooses its
+rates taking other banks' rates as given.
+
+```{r merger}
+params <- bayes_params(alpha = 1, s0 = .015, supply_model = 1L)
+fit <- bayes_specify(params, market)
+result <- simulate(fit, merger, mc.cores = 1L)
+```
+
+`bayes_specify()` uses the supplied parameters and observed market to
+construct a baseline. `simulate()` solves the market under common ownership.
+Inspect the two merging banks first.
 
 ```{r rates}
 party <- pnb$group %in% c(attr(pnb, "acquirer"), attr(pnb, "target"))
 rates <- data.frame(bank = pnb$bank,
   before = as.numeric(result@price_pre[[1]][1, ]),
   after = as.numeric(result@price_post[[1]][1, ]))
-rates$proportional_change <- rates$after / rates$before - 1
+rates$percentage_points <- rates$after - rates$before
+rates$percent_change <- 100 * (rates$after / rates$before - 1)
 rates[party, ]
 ```
 
-Compare `after` with `before` in the same interest-rate units. A proportional
-change of `-.01` means a 1% relative reduction: a rate of 2 percent becomes
-1.98 percent, a .02 percentage-point fall. It does not mean a one-percentage-point
-fall. Effects are conditional on the supplied state, not estimated historical
-merger effects.
+Both banks lower rates. A 1% relative reduction takes a rate from 2% to
+1.98%, a drop of 0.02 percentage points. Those two units answer different
+questions.
 
 ## Measure the market effect
 
-A market index must account for bank size. `calcPriceDelta()` computes a
-Paasche index using postmerger quantities and pre/post rates within the same
-structural realization. It returns a proportional change, rather than an equal
-average of bank-specific proportional changes.
+`calcPriceDelta()` uses all 39 banks. The Paasche index compares what banks
+pay for the **postmerger mix of deposits** at postmerger and premerger rates.
+Larger deposit balances carry more weight.
 
 ```{r index}
 index <- calcPriceDelta(result, market = TRUE, index = "paasche")
 index[c("mean", "n_draws", "n_valid")]
 ```
 
-In this illustrative state both merging banks lower rates, and the market
-index falls about 3.17%. The negative sign means harm to depositors in this
-model. Check `n_valid` against `n_draws` before interpretation. Here one supplied
-state gives one requested realization; the `mean` is its effect, not a posterior
-average with estimated uncertainty. Supplying several illustrative parameter
-values would still not turn them into an estimated posterior.
+The proportional change of about −0.0317 means a 3.17% decline in the
+index. Check that every requested simulation succeeded. Here `mean` reports
+the effect for the one supplied state. Estimating uncertainty requires
+additional work.
 
-You can stop here with a complete deterministic merger calculation. To learn
-about fitting demand, retaining posterior demand states and making paired
-scenario comparisons, continue to the optional
-[posterior workflow](posterior-workflow.html) ([source](https://github.com/luciu5/antitrustBayes/blob/main/vignettes/posterior-workflow.Rmd)). Its inference and evidence steps
-are explicitly separate from this lightweight example. `?bayes_specify`,
-`?bayes_market` and `?"BayesSim-methods"` describe the public interfaces.
+## Change the conduct assumption
+
+Keep demand parameters, the observed market and the proposed merger fixed.
+Each conduct model implies its own baseline values of funds. Under
+monopolistic competition, each product treats the market index of deposit
+offers as fixed. Under Cournot, banks choose deposit quantities and account
+for the rates needed to attract those quantities.
+
+```{r compare-conduct}
+compare <- function(code) {
+  parameters <- bayes_params(alpha = 1, s0 = .015, supply_model = code)
+  sim <- simulate(bayes_specify(parameters, market), merger, mc.cores = 1L)
+  change <- calcPriceDelta(sim, market = TRUE, index = "paasche")
+  stopifnot(change[["n_valid"]] == change[["n_draws"]])
+  c(index_change_percent = 100 * change[["mean"]],
+    lowest_rate_percent = min(sim@price_post[[1]]))
+}
+codes <- c(Bertrand = 1L, Monopolistic = 2L, Cournot = 3L)
+round(t(vapply(codes, compare, numeric(2))), 3)
+```
+
+Under monopolistic competition a common owner still treats each product's
+incentives separately. Positive markdowns can coexist with a zero merger
+effect. Under Cournot the small outside share and supplied sensitivity imply
+a negative rate for at least one bank. The input Logit solver allows signed
+rates. If the institution requires positive rates, use
+`simulate(..., price_domain = "positive")` and inspect `result@failures` for
+that run. A small change in the market index can conceal a consequential
+prediction about an individual bank.
+
+These are conditional forecasts for an illustrative market. What can the
+observed rates, deposit balances and margins tell us about which conduct
+assumption is more plausible? Continue to
+[Learning about firm conduct](supply-and-demand.html).
