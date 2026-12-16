@@ -123,8 +123,7 @@ for (copy_index in seq_along(workflow_code)) {
     expect_success(result, paste(label_prefix, "accepts selected", package, "source/install metadata"))
   }
 
-  # Wrong exact pins must still fail for both packages whose Remotes are
-  # expected to identify the selected structural dependencies.
+  # Verify the coordination release file and the trade Remotes field.
   result <- run_workflow_verifier(
     code, source_dirs[["coordination"]], "coordination", TRUE,
     anti_sha = wrong_sha(antitrust_sha)

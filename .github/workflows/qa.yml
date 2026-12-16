@@ -254,7 +254,11 @@ jobs:
             coordination_sha <- tolower(args[[5L]])
             expected_remotes <- switch(args[[2L]],
               antitrust = character(),
-              coordination = paste0("luciu5/antitrust@", antitrust_sha),
+              coordination = {
+                pin <- readLines(file.path(args[[1L]], ".github", "antitrust-release-sha"))
+                stopifnot(identical(pin, antitrust_sha))
+                character()
+              },
               trade = c(paste0("luciu5/antitrust@", antitrust_sha),
                         paste0("luciu5/coordination@", coordination_sha)),
               stop("Unexpected structural dependency: ", args[[2L]])
@@ -283,9 +287,9 @@ jobs:
         run: |
           stopifnot(!requireNamespace("nutpieR", quietly = TRUE),
                     !requireNamespace("bridgestan", quietly = TRUE),
-                    utils::packageVersion("antitrust") >= "0.99.43",
-                    utils::packageVersion("coordination") >= "0.1.0",
-                    utils::packageVersion("trade") >= "0.9.0",
+                    utils::packageVersion("antitrust") >= "1.0.1",
+                    utils::packageVersion("coordination") >= "0.1.1",
+                    utils::packageVersion("trade") >= "0.9.1",
                     identical(utils::packageDescription("cmdstanr")$RemoteSha,
                               Sys.getenv("CMDSTANR_SHA")))
           for (package in c("antitrust", "coordination", "trade", "cmdstanr", "posterior")) {
@@ -508,7 +512,11 @@ jobs:
             coordination_sha <- tolower(args[[5L]])
             expected_remotes <- switch(args[[2L]],
               antitrust = character(),
-              coordination = paste0("luciu5/antitrust@", antitrust_sha),
+              coordination = {
+                pin <- readLines(file.path(args[[1L]], ".github", "antitrust-release-sha"))
+                stopifnot(identical(pin, antitrust_sha))
+                character()
+              },
               trade = c(paste0("luciu5/antitrust@", antitrust_sha),
                         paste0("luciu5/coordination@", coordination_sha)),
               stop("Unexpected structural dependency: ", args[[2L]])
@@ -537,9 +545,9 @@ jobs:
         run: |
           stopifnot(!requireNamespace("nutpieR", quietly = TRUE),
                     !requireNamespace("bridgestan", quietly = TRUE),
-                    utils::packageVersion("antitrust") >= "0.99.43",
-                    utils::packageVersion("coordination") >= "0.1.0",
-                    utils::packageVersion("trade") >= "0.9.0",
+                    utils::packageVersion("antitrust") >= "1.0.1",
+                    utils::packageVersion("coordination") >= "0.1.1",
+                    utils::packageVersion("trade") >= "0.9.1",
                     identical(utils::packageDescription("cmdstanr")$RemoteSha,
                               Sys.getenv("CMDSTANR_SHA")))
 

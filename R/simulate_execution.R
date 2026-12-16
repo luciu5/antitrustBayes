@@ -227,8 +227,8 @@
   native <- !is.null(policy$structure)
   if (n_failed) {
     warning(n_failed, " of ", n_requested,
-            if (native) " native hard-role simulations failed. Inspect result@failures."
-            else " unit-draw simulations failed. Inspect result@failures for details.",
+            if (native) " native hard-role simulations failed. Inspect simulation_diagnostics(result)."
+            else " unit-draw simulations failed. Inspect simulation_diagnostics(result) for details.",
             call. = FALSE)
   }
   metadata <- object@metadata

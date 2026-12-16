@@ -19,10 +19,18 @@ data construction, replication code and results.
 
 [Release notes](NEWS.md) · [Report a bug](https://github.com/luciu5/antitrustBayes/issues/new?template=bug_report.yml)
 
+The [replication guide](https://github.com/luciu5/antitrustBayes/blob/main/doc/replication.md) distinguishes the
+illustrative market, the paper's specification-14 results and current
+specification-15 estimation. It includes the pinned project revisions
+and the command to verify the banking exhibits without sampling.
+
 ## Installation
 
 In a fresh R session (R 4.1 or later), install the package and its structural dependencies
-with the ecosystem installer.
+with the ecosystem installer. This GitHub development package requires
+antitrust 1.0.1 and coordination 0.1.1 or later. Trade applications use
+trade 0.9.1 or later. CmdStanR is an R package dependency even when
+working with supplied draws.
 
 ```r
 source("https://raw.githubusercontent.com/luciu5/competitiontoolbox/master/tools/install_iovrse.R")
@@ -136,7 +144,7 @@ estimated_fit <- bayes_est(
   prior_manifest = "baseline"
 )
 summary(estimated_fit)
-estimated_fit@stanfit$diagnostic_summary()
+posterior_diagnostics(estimated_fit)$chains
 ```
 
 Check sampling diagnostics before interpreting the policy distribution.
@@ -145,6 +153,10 @@ Retain failed simulations and inspect their causes.
 ```r
 estimated_result <- simulate(estimated_fit, scenario, n_draws = 500,
                              demand_anchoring = "observed", mc.cores = 1L)
+simulation_diagnostics(estimated_result)$summary
+# Optional checks on stored outcomes, without running the sampler again
+checks <- checkEquilibrium(estimated_result)
+table(checks$stage, checks$status)
 calcPriceDelta(estimated_result, market = TRUE, index = "paasche")
 ```
 
@@ -156,7 +168,7 @@ second-score auction, and three versions each of Bertrand and Cournot
 competition (simultaneous, core–fringe and Stackelberg). The banking
 application omits the auction. The package also supports Nash bargaining.
 
-The [technical reference](doc/estimation_reference.md) covers model
+The [technical reference](https://github.com/luciu5/antitrustBayes/blob/main/doc/estimation_reference.md) covers model
 equations, priors, sampling controls, optional Nutpie estimation, separate
 fixed-count fits and saved-fit compatibility. For development checks and
-statistical validation see the [evidence index](doc/README.md).
+statistical validation see the [evidence index](https://github.com/luciu5/antitrustBayes/blob/main/doc/README.md).

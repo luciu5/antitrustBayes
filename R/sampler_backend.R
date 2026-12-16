@@ -186,8 +186,16 @@
 
 ## Threshold-free diagnostics. Missing fields stay unavailable, and native
 ## max-depth flags take precedence over a backend-specific depth convention.
-.bayes_backend_diagnostic_summary <- function(fit, max_depth = NULL) {
-  diagnostics <- .bayes_backend_diagnostics(fit)
+.bayes_backend_diagnostic_summary <- function(fit, max_depth = NULL, variables = NULL) {
+  posterior <- .bayes_backend_summary(fit, variables)
+  diagnostics <- tryCatch(.bayes_backend_diagnostics(fit), error = identity)
+  if (inherits(diagnostics, "error") || length(dim(diagnostics)) != 3L ||
+      any(dim(diagnostics) == 0L)) {
+    reason <- if (inherits(diagnostics, "error")) conditionMessage(diagnostics) else
+      "No retained sampler transitions."
+    return(list(backend = .bayes_backend_name(fit), chains = NULL, posterior = posterior,
+                unavailable = list(chains = reason), sampling = .bayes_backend_sampling_info(fit)))
+  }
   shape <- dim(diagnostics)
   fields <- dimnames(diagnostics)[[3L]]
   metadata <- .bayes_backend_provenance(fit)$metadata
@@ -226,7 +234,7 @@
   unavailable <- reasons[vapply(names(reasons), function(field)
     anyNA(chains[[field]]), logical(1))]
   list(backend = .bayes_backend_name(fit), chains = chains,
-    posterior = .bayes_backend_summary(fit), unavailable = unavailable,
+    posterior = posterior, unavailable = unavailable,
     bfmi_definition = "sum(diff(energy)^2) / length(energy) / var(energy), separately by retained chain; matches CmdStanR.",
     adaptation = metadata$resolved_options$adaptation %||% metadata$metric %||% NA_character_,
     sampling = .bayes_backend_sampling_info(fit))

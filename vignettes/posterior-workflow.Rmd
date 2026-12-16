@@ -1,6 +1,8 @@
 ---
 title: "Estimating merger effects under model uncertainty"
-output: rmarkdown::html_vignette
+output:
+  rmarkdown::html_vignette:
+    toc: true
 vignette: >
   %\VignetteIndexEntry{Estimating merger effects under model uncertainty}
   %\VignetteEngine{knitr::rmarkdown}
@@ -46,6 +48,7 @@ fits default to separate demand shocks and measurement error
 (`"latent_quality"`). Changing the residual model requires refitting and
 recomputing evidence. Changing only the baseline can reuse the fit.
 
+The [replication guide](https://github.com/luciu5/antitrustBayes/blob/main/doc/replication.md) records the project lockfile and reporting configuration.
 Start from a local [replication checkout](https://github.com/luciu5/mergerBayes/tree/ca3820039e63121473316b6f3a4e53a4d5263657).
 Set `MERGERBAYES_DIR` to its path if it is elsewhere. The [starter example](pnb-merger.html)
 uses an earlier data construction. This example loads the paper's corrected
@@ -93,8 +96,10 @@ estimate <- function(game, structure = "simultaneous", prior = 1/9) {
   do.call(bayes_est, c(args, roles))
 }
 fit <- estimate("bertrand")
-fit@stanfit$summary(variables = c("alpha_structural_market", "s0_prob"))
-fit@stanfit$diagnostic_summary()
+diagnostics <- posterior_diagnostics(fit, c("alpha_structural_market", "s0_prob"))
+diagnostics$posterior
+diagnostics$chains
+diagnostics$unavailable
 ```
 
 The saved Bertrand posterior puts the mean rate coefficient at **0.736**
@@ -127,6 +132,7 @@ policy <- function(f, p) {
            demand_anchoring = "observed", price_domain = "real")
 }
 bertrand <- policy(fit, plan)
+simulation_diagnostics(bertrand)$summary
 effects <- function(sim) {
   x <- calcPriceDelta(sim, market = TRUE, index = "paasche", posterior = TRUE)
   if (any(!is.finite(x))) {
@@ -160,6 +166,13 @@ A named vector applies to every selected market-year. Use a list keyed by
 simulation unit for different updates. Missing, duplicate or unknown labels
 are errors. If several products share a firm ID, supply unique product labels.
 
+Inspect `simulation_diagnostics(bertrand)$draws` to locate missing draws.
+Compare failures by
+game and original posterior row before averaging. Retained mass measures
+how much of the requested draw weight produced a solution. A result may
+still fail an equilibrium check or have an undefined price index. Do not
+transfer the probability of a failed model to the remaining models.
+
 ## How plausible are competing games?
 
 The paper gives one third of the prior to each of strategic independence,
@@ -176,7 +189,7 @@ fits <- list(
   BF = estimate("bertrand", "fringe"), CF = estimate("cournot", "fringe"),
   BS = estimate("bertrand", "stackelberg"), CS = estimate("cournot", "stackelberg")
 )
-lapply(fits, function(f) f@stanfit$diagnostic_summary())
+lapply(fits, function(f) posterior_diagnostics(f)$chains)
 prior <- c(MC = 1/3, B = 1/9, C = 1/9, BF = 1/9, CF = 1/9, BS = 1/9, CS = 1/9)
 comp <- do.call(bayes_compare, c(fits, list(prior_weights = prior,
                                            bridge_repetitions = 3L)))
@@ -203,6 +216,14 @@ knitr::kable(data.frame(
 ```
 
 ## Average the distributions
+
+A pooled simulation can report 100% success even when its inputs lost
+draws. For example, if two equally probable models retain one third and
+all of their draws respectively across all common markets, the original
+eligible mass is two thirds. For a `bayes_avg()` result called `pooled`,
+inspect `simulation_diagnostics(pooled)$sources` and
+`simulation_diagnostics(pooled)$source_retained_mass`. The latter measures
+attrition before resampling. It does not change either model's probability.
 
 Bayesian model averaging combines the conditional distributions of the
 merger effect using the evidence for each game. For data \(D\) and games

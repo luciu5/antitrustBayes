@@ -109,6 +109,15 @@ test_that("a failed reconstruction preserves its draw position and failure stage
   }, .package = "antitrustBayes")
   expect_warning(result <- simulate(fit, c(p2 = "a"), draw_plan = plan, mc.cores = 1L),
                  "1 of 3")
+  d <- simulation_diagnostics(result, c(1, 8, 1))
+  expect_equal(d$summary$retained_mass, .2)
+  expect_equal(d$summary$failed, 1)
+  expect_identical(d$draws$draw, plan$draw_indices)
+  expect_match(d$draws$reason[2], "cannot construct baseline")
+  expect_error(simulation_diagnostics(result, c(1, -1, 1)), "weight")
+  chk <- checkEquilibrium(result)
+  expect_equal(chk$draw[chk$check == "simulation"], plan$draw_indices[2])
+  expect_true(all(is.na(calcPrices(result, FALSE)[[1]][2, ])))
   detail <- result@metadata$failure_details$unit_1[[2L]]
   expect_identical(detail$stage, "baseline_construction")
   expect_identical(detail$draw_index, plan$draw_indices[2L])
@@ -129,4 +138,26 @@ test_that("empty solver returns retain the failing stage and original draw", {
   expect_match(raw[[1L]]$error, "no result")
   expect_identical(raw[[1L]]$failure_detail$draw_index, 17L)
   expect_identical(raw[[1L]]$failure_detail$stage, "post_equilibrium")
+})
+
+test_that("stored equilibria preserve market, draw and pricing stage for each game", {
+  for (game in c("simultaneous", "stackelberg", "fringe")) {
+    fit <- .pipeline_fit(game)
+    expect_error(posterior_diagnostics(fit), "Supplied draws")
+    sim <- simulate(fit, c("a", "a", "c"), mc.cores = 1L)
+    expect_identical(calcPrices(sim, FALSE), sim@price_post)
+    expect_identical(calcPrices(sim), sim@price_pre)
+    d <- simulation_diagnostics(sim)
+    expect_equal(d$summary$retained_mass, 1)
+    checks <- antitrust::checkEquilibrium(sim)
+    expect_setequal(unique(checks$stage), c("pre", "post"))
+    expect_setequal(unique(checks$draw), d$draws$draw)
+    expect_false(any(checks$status == "error"))
+    expect_error(checkEquilibrium(sim, tolerance = 0), "tolerance")
+    if (game == "simultaneous") {
+      sim@sims[[1]][[1]]@pricePost[1] <- 100
+      bad <- checkEquilibrium(sim, level = "full")
+      expect_true(any(bad$row == 1 & bad$stage == "post" & bad$status == "fail"))
+    }
+  }
 })

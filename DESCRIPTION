@@ -21,12 +21,12 @@ Encoding: UTF-8
 LazyData: true
 Roxygen: list(markdown = TRUE)
 Depends:
-    R (>= 4.0.0),
+    R (>= 4.1.0),
     methods
 Imports:
-    antitrust (>= 0.99.43.9000),
+    antitrust (>= 1.0.1),
     cmdstanr (>= 0.9.0),
-    coordination (>= 0.1.0),
+    coordination (>= 0.1.1),
     bridgesampling (>= 1.1.0),
     digest,
     posterior,
@@ -34,12 +34,13 @@ Imports:
     parallel,
     stats
 Suggests:
-    trade (>= 0.9.0),
+    trade (>= 0.9.1),
     testthat (>= 3.0.0),
     knitr,
     rmarkdown,
     ggplot2,
     bayesplot,
+    withr,
     nutpieR (>= 1.9.1),
     bridgestan
 VignetteBuilder: knitr
@@ -47,6 +48,7 @@ Config/testthat/edition: 3
 Config/antitrustBayes/qa-canonical-r: 4.6.1
 Collate:
     'AllClasses.R'
+    'Diagnostics.R'
     'antitrustBayes-package.R'
     'bma.R'
     'calibrated_market.R'
@@ -82,7 +84,7 @@ Collate:
     'stackelberg_comparison.R'
     'theory.R'
     'validation.R'
-URL: https://github.com/luciu5/antitrustBayes
+URL: https://luciu5.github.io/antitrustBayes/, https://github.com/luciu5/antitrustBayes
 BugReports: https://github.com/luciu5/antitrustBayes/issues
 SystemRequirements: CmdStan and a C++ toolchain (for CmdStanR estimation)
 Config/roxygen2/version: 8.0.0

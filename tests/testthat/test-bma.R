@@ -64,6 +64,12 @@ test_that("BMA preserves weights and exposes joint source attrition", {
   expect_equal(unname(result@metadata$weights), c(.5, .5))
   expect_equal(result@metadata$source_attrition$a$common_eligible, 1L)
   expect_equal(unname(result@metadata$source_attrition$a$failed), c(1L, 1L))
+  d <- simulation_diagnostics(result)
+  expect_equal(d$summary$retained_mass, c(1, 1))
+  expect_equal(d$sources$eligible_fraction, c(1/3, 1))
+  expect_equal(d$source_retained_mass, 2/3)
+  expect_true(all(d$draws$draw[d$draws$model_index == 1] == 30))
+  expect_true(all(d$summary$conditioning == "eligible_within_models"))
   selected <- result@metadata$source_selection
   expect_true(all(selected$draw_id[selected$model_index == 1] == 30))
   expect_true(all(unlist(result@sims$m2)[selected$model_index == 1] == "a-m2-3"))

@@ -20,8 +20,8 @@ Release-pin CI runs [`test-verified-dependency-metadata.R`](test-verified-depend
 after installing the selected dependency checkouts. The script extracts both
 R verification heredocs from `qa.yml` and executes them against those source
 checkouts and the installed packages. It covers the `antitrust` source and
-installed metadata with no `Remotes` field, wrong `antitrust`/`coordination`
-pins in `coordination`/`trade`, and source/installed version mismatches. To run
+installed metadata with no `Remotes` field, the coordination release file
+(`.github/antitrust-release-sha`), the trade `Remotes` pins, and source/installed version mismatches. To run
 the same check locally, select a library containing the installed package set
 and pass the three source directories followed by the selected full SHAs:
 

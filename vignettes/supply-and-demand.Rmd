@@ -1,6 +1,8 @@
 ---
 title: "Learning about firm conduct"
-output: rmarkdown::html_vignette
+output:
+  rmarkdown::html_vignette:
+    toc: true
 vignette: >
   %\VignetteIndexEntry{Learning about firm conduct}
   %\VignetteEngine{knitr::rmarkdown}

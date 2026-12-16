@@ -79,6 +79,8 @@ test_that("atomic input Logit signed rates require the real-domain option", {
     expect_equal(as.integer(positive@n_valid), 0L)
     detail <- positive@metadata$failure_details$unit_1[[1L]]
     expect_identical(detail$category, "positive_domain_violation")
+    expect_equal(simulation_diagnostics(positive)$draws$category, "positive_domain_violation")
+    expect_equal(simulation_diagnostics(positive)$summary$retained_mass, 0)
     expect_lt(detail$minimum_rate, 0)
     real <- suppressWarnings(simulate(
       fit, owner, mcDelta = shock, mc.cores = 1L,

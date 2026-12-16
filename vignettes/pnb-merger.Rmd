@@ -1,6 +1,8 @@
 ---
 title: "Simulating a bank merger"
-output: rmarkdown::html_vignette
+output:
+  rmarkdown::html_vignette:
+    toc: true
 vignette: >
   %\VignetteIndexEntry{Simulating a bank merger}
   %\VignetteEngine{knitr::rmarkdown}
@@ -76,8 +78,8 @@ Inspect the two merging banks first.
 ```{r rates}
 party <- pnb$group %in% c(attr(pnb, "acquirer"), attr(pnb, "target"))
 rates <- data.frame(bank = pnb$bank,
-  before = as.numeric(result@price_pre[[1]][1, ]),
-  after = as.numeric(result@price_post[[1]][1, ]))
+  before = as.numeric(calcPrices(result, TRUE)[[1]][1, ]),
+  after = as.numeric(calcPrices(result, FALSE)[[1]][1, ]))
 rates$percentage_points <- rates$after - rates$before
 rates$percent_change <- 100 * (rates$after / rates$before - 1)
 rates[party, ]
@@ -86,6 +88,22 @@ rates[party, ]
 Both banks lower rates. A 1% relative reduction takes a rate from 2% to
 1.98%, a drop of 0.02 percentage points. Those two units answer different
 questions.
+
+## Check the solution
+
+A returned price vector alone does not establish that firms are optimizing.
+The first check counts completed draws. The second inspects the stored
+baseline and merger solutions, including the pricing conditions.
+
+```{r solution-check}
+simulation_diagnostics(result)$summary
+checks <- checkEquilibrium(result)
+table(checks$stage, checks$status)
+```
+
+Only `pass` indicates a passed check. The basic check leaves curvature
+untested. Use `level = "full"` for additional checks on supported games.
+These local checks cannot establish uniqueness.
 
 ## Measure the market effect
 
@@ -118,7 +136,7 @@ compare <- function(code) {
   change <- calcPriceDelta(sim, market = TRUE, index = "paasche")
   stopifnot(change[["n_valid"]] == change[["n_draws"]])
   c(index_change_percent = 100 * change[["mean"]],
-    lowest_rate_percent = min(sim@price_post[[1]]))
+    lowest_rate_percent = min(calcPrices(sim, FALSE)[[1]]))
 }
 codes <- c(Bertrand = 1L, Monopolistic = 2L, Cournot = 3L)
 round(t(vapply(codes, compare, numeric(2))), 3)
@@ -129,7 +147,7 @@ incentives separately. Positive markdowns can coexist with a zero merger
 effect. Under Cournot the small outside share and supplied sensitivity imply
 a negative rate for at least one bank. The input Logit solver allows signed
 rates. If the institution requires positive rates, use
-`simulate(..., price_domain = "positive")` and inspect `result@failures` for
+`simulate(..., price_domain = "positive")` and inspect `simulation_diagnostics(result)$draws` for
 that run. A small change in the market index can conceal a consequential
 prediction about an individual bank.
 

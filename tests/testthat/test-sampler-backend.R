@@ -117,6 +117,11 @@ test_that("legacy CmdStan objects retain their extraction and summary paths", {
     time = function() list(total = 4, chains = data.frame(chain_id = 1:2,
       warmup = c(2, 1.5), sampling = c(1, .9)))
   ), class = "CmdStanFit")
+  cmdstan$sampler_diagnostics <- function(format) native$diagnostics_array
+  d <- posterior_diagnostics(methods::new("BayesLogit", stanfit = cmdstan), "theta")
+  expect_identical(d$backend, "cmdstanr")
+  expect_equal(d$posterior$mean, 42)
+  expect_equal(d$chains$divergences, c(0, 0))
   got <- .bayes_backend_extract(cmdstan, c("theta", "x"))
   expect_equal(got$theta, as.numeric(1:8))
   expect_equal(got$x[, 1L], as.numeric(17:24))
@@ -194,4 +199,19 @@ test_that("saved Nutpie policy plans retain posterior rows and reject changed pr
   expect_identical(simulated@metadata$draw_indices, saved$plan$draw_indices)
   saved$fit@metadata$backend <- "cmdstanr"
   expect_error(.lq_validate_plan(saved$fit, saved$plan), "different fit")
+})
+
+test_that("public diagnostics distinguish unknown transitions from zero divergences", {
+  backend <- .backend_fixture(c("theta", "beta"), iterations = 20L)
+  x <- methods::new("BayesLogit", stanfit = backend)
+  d <- posterior_diagnostics(x, "theta")
+  expect_equal(d$chains$divergences, c(0, 0))
+  expect_equal(as.character(d$posterior$variable), "theta")
+  expect_true(all(c("rhat", "ess_bulk", "ess_tail") %in% names(d$posterior)))
+  backend$diagnostics_array <- NULL
+  x@stanfit <- backend
+  missing <- posterior_diagnostics(x)
+  expect_null(missing$chains)
+  expect_match(missing$unavailable$chains, "no retained")
+  expect_equal(nrow(missing$posterior), 2L)
 })

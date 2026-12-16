@@ -94,6 +94,11 @@ This is the current operational agenda and navigation entrypoint. Topic contract
 and results remain the detailed sources; historical checklists do not select work.
 Update this index when a completed task changes a status or verification route.
 
+The [replication guide](replication.md) records the historical banking
+run and distinguishes the project lockfile from estimation provenance.
+Older exploratory scripts are preserved in [validation/exploratory](validation/exploratory).
+Use the exhibit script above to verify the published summaries.
+
 ## Current development
 
 The specification-15 package implementation includes the estimated measurement
@@ -193,7 +198,7 @@ ANTITRUSTBAYES_RUN_STAN_TESTS=false Rscript --vanilla -e 'testthat::test_local(r
 ```
 
 Record integration skips and the resolved dependency versions; the current
-minimum is `coordination >= 0.1.0`. Routine checks can parse Stan
+minimum is `coordination >= 0.1.1`. Routine checks can parse Stan
 when CmdStan exists. Sampling is separately opt-in; short chains are smoke tests.
 See the [test audit](test_suite_audit.md) for tier definitions and dated evidence.
 Extended deterministic enterprise-fixture checks must also use current source:

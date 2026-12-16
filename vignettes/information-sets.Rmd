@@ -1,6 +1,8 @@
 ---
 title: "How much does additional information matter?"
-output: rmarkdown::html_vignette
+output:
+  rmarkdown::html_vignette:
+    toc: true
 vignette: >
   %\VignetteIndexEntry{How much does additional information matter?}
   %\VignetteEngine{knitr::rmarkdown}

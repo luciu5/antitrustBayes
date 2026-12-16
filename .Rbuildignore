@@ -8,10 +8,8 @@
 ^\.agents$
 ^\.codex$
 ^\.aws$
-^\.agents$
 ^LICENSE$
 ^LICENSE\.md$
-^README\.md$
 ^\.github$
 ^ci$
 ^tmp_lib$

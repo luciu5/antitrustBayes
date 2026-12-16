@@ -1,16 +1,95 @@
+url: https://luciu5.github.io/antitrustBayes/
 destination: .scratch/pkgdown
+template:
+  bootstrap: 5
+  math-rendering: mathjax
+home:
+  sidebar: false
+news:
+  cran_dates: false
 navbar:
   structure:
-    left: [intro, reference, articles]
+    left: [get_started, reference, articles, ioverse, news]
     right: [search, github]
   components:
-    intro:
+    ioverse:
+      text: ioverse
+      menu:
+      - text: antitrust
+        href: https://luciu5.github.io/antitrust/
+      - text: coordination
+        href: https://luciu5.github.io/coordination/
+      - text: trade
+        href: https://luciu5.github.io/trade/
+      - text: vertical
+        href: https://luciu5.github.io/vertical/
+      - text: antitrustBayes
+        href: https://luciu5.github.io/antitrustBayes/
+    get_started:
       text: Get started
       href: articles/pnb-merger.html
 articles:
 - title: Merger simulation and conduct
+  navbar: ~
   contents:
   - pnb-merger
   - supply-and-demand
   - posterior-workflow
   - information-sets
+reference:
+- title: Specify a market and simulate a merger
+  contents:
+  - pnb
+  - bayes_market
+  - bayes_params
+  - bayes_specify
+  - simulate-BayesFit
+  - simulation_diagnostics
+  - "elast,BayesSim-method"
+  - as_antitrust_fit
+- title: Estimate demand and conduct
+  contents:
+  - bayes_est
+  - posterior_diagnostics
+  - posterior_predict
+  - posterior_quality
+  - bayes_prior_manifest
+  - bank_model_priors
+  - bayes_dimensions
+  - wtp_convert
+- title: Compare models and evaluate decisions
+  contents:
+  - bayes_compare
+  - bayes_weights
+  - bayes_avg
+  - bayes_evidence_decomposition
+  - bayes_restriction_compare
+  - bayes_cutoff_summary
+  - merger_decision
+  - decision_regret
+- title: Reuse posterior draws and model firm roles
+  contents:
+  - posterior_policy_draws
+  - posterior_policy_models
+  - bayes_policy_roles
+  - bayes_core_fringe_model
+  - bayes_stackelberg_model
+  - posterior_k
+  - bayes_conditional_k_arguments
+  - bayes_est_conditional_k
+  - bayes_combine_conditional_k
+- title: Study identification and conduct
+  contents:
+  - bayes_model_universe
+  - bayes_calibrated_market
+  - bayes_resolve_market
+  - conduct_distance
+  - conduct_information_matrix
+  - conduct_local_slopes
+  - conduct_schedule
+  - conduct_validation
+- title: Package and classes
+  contents:
+  - antitrustBayes-package
+  - BayesFit-class
+  - BayesSim-class

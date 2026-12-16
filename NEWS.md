@@ -1,5 +1,8 @@
 # antitrustBayes 0.3.0.9002
 
+- Inspect sampler and draw diagnostics with `posterior_diagnostics()` and `simulation_diagnostics()`. Use `calcPrices()` and `checkEquilibrium()` on stored Bayesian simulations.
+- The guides distinguish archived specification-14 banking evidence from new specification-15 fits. The package requires R 4.1, antitrust 1.0.1 and coordination 0.1.1 or later.
+
 - `simulate()` and `bayes_sim()` now match named ownership vectors by product label, including partial updates. Previously these names could be silently discarded. Use `unname(ownerPost)` for an intentionally positional assignment. Ambiguous product labels now raise an error for named updates.
 - Conventional and native simulations share draw execution and result assembly. Failure diagnostics identify the failed stage and posterior row across both routes.
 - Specification 15 adds `share_residual_model = "demand_shock"`, the default for new Gaussian relative-share Logit/CES fits. Persistent quality and period demand are distinct from independent measurement error; the measurement SD has a configurable Lognormal prior with median .10 and log SD .5. The variance allocation can remain prior-dependent.
