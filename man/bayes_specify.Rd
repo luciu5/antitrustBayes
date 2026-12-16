@@ -25,7 +25,7 @@ No CmdStan installation or C++ toolchain is needed for this supplied-state
 route. Its calibrated parameters are distinct from an estimated quality posterior.
 }
 \examples{
-data(pnb)
+data(pnb, package = "antitrustBayes")
 params <- bayes_params(alpha = 1, s0 = 0.015, supply_model = 1L)
 market <- bayes_market(
   prices = pnb$prices, quantities = pnb$quantities, margins = pnb$margins,

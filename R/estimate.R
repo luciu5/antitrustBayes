@@ -413,7 +413,7 @@
 #' @examples
 #' \donttest{
 #' # Philadelphia National Bank example (single market, 39 banks)
-#' data(pnb)
+#' data(pnb, package = "antitrustBayes")
 #'
 #' # Estimate Bayesian logit demand + Bertrand supply
 #' fit <- bayes_est(

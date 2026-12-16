@@ -161,7 +161,7 @@ A named ownership change identifies the affected products by their labels.
 method. New code may call \code{simulate()} directly.
 }
 \examples{
-data(pnb)
+data(pnb, package = "antitrustBayes")
 params <- bayes_params(alpha = 0.65, s0 = 0.015, supply_model = 1L)
 market <- bayes_market(
   prices = pnb$prices, quantities = pnb$quantities, margins = pnb$margins,

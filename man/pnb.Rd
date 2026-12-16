@@ -38,7 +38,7 @@ The merging parties are:
 }
 }
 \examples{
-data(pnb)
+data(pnb, package = "antitrustBayes")
 head(pnb)
 sum(pnb$quantities)  # total deposits
 

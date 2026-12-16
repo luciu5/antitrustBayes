@@ -87,7 +87,7 @@
 #'   \code{\link[antitrust]{simulate}}
 #'
 #' @examples
-#' data(pnb)
+#' data(pnb, package = "antitrustBayes")
 #' params <- bayes_params(alpha = 0.65, s0 = 0.015, supply_model = 1L)
 #' market <- bayes_market(
 #'   prices = pnb$prices, quantities = pnb$quantities, margins = pnb$margins,

@@ -58,7 +58,7 @@ savings. Banks buy deposits, so a lower rate hurts depositors.
 
 ```r
 library(antitrustBayes)
-data(pnb)
+data(pnb, package = "antitrustBayes")
 
 market <- bayes_market(
   prices = pnb$prices, quantities = pnb$quantities, margins = pnb$margins,

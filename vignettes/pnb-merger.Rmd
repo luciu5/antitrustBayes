@@ -39,7 +39,7 @@ This ratio can exceed one. The `group` column identifies each product's owner.
 
 ```{r market}
 library(antitrustBayes)
-data(pnb)
+data(pnb, package = "antitrustBayes")
 market <- bayes_market(
   prices = pnb$prices, quantities = pnb$quantities, margins = pnb$margins,
   group = pnb$group, outside_price = 1, market_side = "input",

@@ -31,7 +31,7 @@
 #'   details.
 #'
 #' @examples
-#' data(pnb)
+#' data(pnb, package = "antitrustBayes")
 #' head(pnb)
 #' sum(pnb$quantities)  # total deposits
 #'

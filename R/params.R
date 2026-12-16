@@ -292,7 +292,7 @@ bayes_market <- function(prices, quantities, margins, group,
 #' @export
 #'
 #' @examples
-#' data(pnb)
+#' data(pnb, package = "antitrustBayes")
 #' params <- bayes_params(alpha = 1, s0 = 0.015, supply_model = 1L)
 #' market <- bayes_market(
 #'   prices = pnb$prices, quantities = pnb$quantities, margins = pnb$margins,
