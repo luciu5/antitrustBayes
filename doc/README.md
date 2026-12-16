@@ -20,6 +20,9 @@ compares predicted and true price indices using six sealed fits. Demand shocks
 improved both Paasche measures for the two Logit fixtures. CES results varied
 by index. This simulation study uses posterior demand states. The paper uses
 combined residuals and observed-share conditioning.
+The [measurement-prior sensitivity check](validation/measurement_prior_sensitivity_20261215.md)
+reweights those saved draws. Both Logit rankings held across the central
+range. The CES market ranking changed with the prior.
 
 Logit and CES relative-share fits use an exact Gaussian calculation whenever
 the same quality groups occur once in each period. Markets can have different
