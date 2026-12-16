@@ -161,16 +161,15 @@ A named ownership change identifies the affected products by their labels.
 method. New code may call \code{simulate()} directly.
 }
 \examples{
-data(pnb, package = "antitrustBayes")
+data(pnb, package = "antitrust")
 params <- bayes_params(alpha = 0.65, s0 = 0.015, supply_model = 1L)
 market <- bayes_market(
   prices = pnb$prices, quantities = pnb$quantities, margins = pnb$margins,
-  group = pnb$group, outside_price = 1,
+  group = pnb$ownerPre, outside_price = 1, market_side = "input",
   insideSize = attr(pnb, "insideSize"), labels = pnb$bank
 )
 fit <- bayes_specify(params, market)
-owner_post <- pnb$group
-owner_post[owner_post == attr(pnb, "target")] <- attr(pnb, "acquirer")
+owner_post <- pnb$ownerPost
 result <- simulate(fit, antitrust::counterfactual(ownership = owner_post))
 
 }

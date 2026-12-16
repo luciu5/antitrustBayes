@@ -1,7 +1,7 @@
 # PNB merger example using antitrustBayes package
 library(antitrustBayes)
 
-data(pnb)
+data(pnb, package = "antitrust")
 cat("PNB data:", nrow(pnb), "banks\n")
 print(head(pnb))
 
@@ -17,7 +17,7 @@ fits <- lapply(supply_models, function(sm) {
     quantities = pnb$quantities,
     margins    = pnb$margins,
     market  = rep("PHL", nrow(pnb)),
-    group   = pnb$group,
+    group   = pnb$ownerPre, market_side = "input",
     supply_model = sm,
     use_rho = FALSE,
     prior_manifest = "baseline",
@@ -51,8 +51,7 @@ cat("\nBridge sampling weights:\n")
 print(bayes_weights(comp, "bridge"))
 
 # Simulate the PNB-Girard Trust merger
-owner_post <- pnb$group
-owner_post[owner_post == "889018"] <- "298816"
+owner_post <- pnb$ownerPost
 
 cat("\n=== Simulating merger under each model ===\n")
 sims <- lapply(fits, function(f) {

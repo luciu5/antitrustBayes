@@ -1,6 +1,6 @@
 devtools::load_all()
 
-data(pnb)
+data(pnb, package = "antitrust")
 cat("PNB dataset:", nrow(pnb), "banks\n")
 cat("Margin range:", range(pnb$margins), "\n\n")
 
@@ -15,8 +15,8 @@ for (sm in supply_models) {
       quantities   = pnb$quantities,
       margins      = pnb$margins,
       market       = rep("PNB", nrow(pnb)),
-      group        = pnb$group,
-      demand_model = "logit",
+      group        = pnb$ownerPre,
+      demand_model = "logit", market_side = "input",
       supply_model = sm,
       prior_manifest = "baseline",
       model_prior = model_priors[[sm]],

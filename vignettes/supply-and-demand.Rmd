@@ -14,7 +14,7 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
 In [Simulating a bank merger](pnb-merger.html), the same banks and the same
-merger produced a 3.17% deposit-rate decline under Bertrand competition and
+merger produced a 16.03% deposit-rate decline under Bertrand competition and
 no decline under monopolistic competition. Can we tell which account of
 competition is more credible before the merger? Start by comparing **margins
 at small and large firms**.

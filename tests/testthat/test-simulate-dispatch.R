@@ -1,15 +1,16 @@
 simulation_fixture <- function(alpha = 0.65, n_draws = 1L) {
-  data("pnb", package = "antitrustBayes", envir = environment())
+  data("pnb", package = "antitrust", envir = environment())
   market <- bayes_market(
-    prices = pnb$prices, quantities = pnb$quantities, margins = pnb$margins,
-    group = pnb$group, outside_price = 1, market_side = "output",
+    # Output-game fixture with PNB concentration and synthetic positive-cost
+    # prices and margins. Deposit markdowns are input-market observations.
+    prices = 3 + pnb$prices, quantities = pnb$quantities, margins = rep(.2, nrow(pnb)),
+    group = pnb$ownerPre, outside_price = 1, market_side = "output",
     insideSize = attr(pnb, "insideSize"), labels = pnb$bank
   )
   params <- bayes_params(
     alpha = rep(alpha, n_draws), s0 = 0.015, supply_model = 1L
   )
-  owner_post <- pnb$group
-  owner_post[owner_post == attr(pnb, "target")] <- attr(pnb, "acquirer")
+  owner_post <- pnb$ownerPost
   list(
     fit = bayes_specify(params, market), params = params,
     market = market, ownerPost = owner_post, pnb = pnb

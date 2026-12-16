@@ -1,6 +1,6 @@
 devtools::load_all()
 
-data(pnb)
+data(pnb, package = "antitrust")
 # CES requires Lerner indices below one; use the common CES/Logit sample.
 pnb <- pnb[pnb$margins < 1, , drop = FALSE]
 cat("PNB common CES sample:", nrow(pnb), "banks\n")
@@ -17,8 +17,8 @@ for (sm in supply_models) {
       quantities   = pnb$quantities,
       margins      = pnb$margins,
       market       = rep("PNB", nrow(pnb)),
-      group        = pnb$group,
-      demand_model = "ces",
+      group        = pnb$ownerPre,
+      demand_model = "ces", market_side = "output",
       supply_model = sm,
       prior_manifest = "baseline",
       model_prior = model_priors[[sm]],

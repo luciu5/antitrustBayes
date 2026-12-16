@@ -49,26 +49,15 @@ fits default to separate demand shocks and measurement error
 recomputing evidence. Changing only the baseline can reuse the fit.
 
 The [replication guide](https://github.com/luciu5/antitrustBayes/blob/main/doc/replication.md) records the project lockfile and reporting configuration.
-Start from a local [replication checkout](https://github.com/luciu5/mergerBayes/tree/ca3820039e63121473316b6f3a4e53a4d5263657).
-Set `MERGERBAYES_DIR` to its path if it is elsewhere. The [starter example](pnb-merger.html)
-uses an earlier data construction. This example loads the paper's corrected
-annual rates and accounting margins for the same 39 banks. It keeps the
-bundled data unchanged.
+The [starter example](pnb-merger.html) and this workflow use the same
+39 banks, annual deposit rates and operating markdowns. Load the snapshot
+directly from antitrust. The estimation steps below require CmdStan.
 
-```{r paper-snapshot, eval=FALSE}
+```{r paper-snapshot}
 library(antitrustBayes)
-root <- Sys.getenv("MERGERBAYES_DIR", "../mergerBayes")
-paper <- new.env()
-load(file.path(root, "data/analysis/supreme_data_operating_v3.RData"),
-     envir = paper)
-phl <- subset(paper$simdata, event_id == 1 & as.character(year) == "1960")
-stopifnot(nrow(phl) == 39L, all(phl$margin_observed))
-banks <- data.frame(bank = as.character(phl$bank_name),
-                    group = as.character(phl$tophold),
-                    prices = phl$rate_deposits, quantities = phl$total_deposits,
-                    margins = phl$selected_input_markdown_ratio)
-owner_post <- banks$group
-owner_post[owner_post == "889018"] <- "298816"  # Girard joins PNB
+data(pnb, package = "antitrust")
+banks <- pnb
+owner_post <- banks$ownerPost
 merger <- antitrust::counterfactual(ownership = owner_post)
 ```
 
@@ -86,7 +75,7 @@ estimate <- function(game, structure = "simultaneous", prior = 1/9) {
   args <- list(
     prices = banks$prices, quantities = banks$quantities, margins = banks$margins,
     market = rep("PHL", nrow(banks)), year = rep("1960", nrow(banks)),
-    group = banks$group, demand_model = "logit", market_side = "input",
+    group = banks$ownerPre, demand_model = "logit", market_side = "input",
     supply_model = game, structure = structure, model_prior = prior,
     share_basis = "relative", share_residual_model = "combined",
     quality_scale_parameterization = "total_fraction", use_alpha_market_pool = FALSE,
@@ -155,7 +144,7 @@ the acquired products, name each new firm ID with a unique product label.
 The following call gives the same merger even if the updates are reordered.
 
 ```{r partial-ownership, eval=FALSE}
-acquired <- which(banks$group != owner_post)
+acquired <- which(banks$ownerPre != owner_post)
 updates <- setNames(as.character(owner_post[acquired]), banks$bank[acquired])
 partial_merger <- simulate(fit, ownerPost = updates, labels = banks$bank,
                            draw_plan = plan, mc.cores = 1L,

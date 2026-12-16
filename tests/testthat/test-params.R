@@ -10,25 +10,21 @@ simple_market <- function() {
   )
 }
 
-## The Philadelphia National Bank dataset shipped with the package (see
-## bayes_est()'s own examples). Its prices/quantities/margins are jointly
-## consistent, so a hand-specified alpha/s0 solves without implying negative
-## marginal costs -- unlike the arbitrary 3-firm fixture above, which is only
-## used for share-reproduction checks that never invoke the price solver.
+## Use the shared bank sizes for a many-firm output game with positive costs.
 pnb_market <- function() {
-  data("pnb", package = "antitrustBayes", envir = environment())
+  data("pnb", package = "antitrust", envir = environment())
   bayes_market(
-    prices = pnb$prices, quantities = pnb$quantities, margins = pnb$margins,
-    group = pnb$group, outside_price = 1, market_side = "output",
-    insideSize = attr(pnb, "insideSize"), labels = pnb$group
+    # Output-game fixture with PNB concentration and synthetic positive-cost
+    # prices and margins. Deposit markdowns are input-market observations.
+    prices = 3 + pnb$prices, quantities = pnb$quantities, margins = rep(.2, nrow(pnb)),
+    group = pnb$ownerPre, outside_price = 1, market_side = "output",
+    insideSize = attr(pnb, "insideSize"), labels = pnb$ownerPre
   )
 }
 
 pnb_owner_post <- function() {
-  data("pnb", package = "antitrustBayes", envir = environment())
-  owner_post <- pnb$group
-  owner_post[owner_post == attr(pnb, "target")] <- attr(pnb, "acquirer")
-  owner_post
+  data("pnb", package = "antitrust", envir = environment())
+  pnb$ownerPost
 }
 
 test_that("bayes_params requires exactly one of alpha/gamma", {

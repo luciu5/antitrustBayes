@@ -15,7 +15,7 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 
 What would Philadelphia National Bank pay depositors if it acquired Girard
 Trust Corn Exchange Bank? In the example below, the market deposit-rate
-index falls about **3.17% under Bertrand competition**. Under monopolistic
+index falls about **16.03% under Bertrand competition**. Under monopolistic
 competition, the same merger leaves rates unchanged.
 
 Why would ownership matter? Before the merger, Philadelphia National can
@@ -35,24 +35,23 @@ deposit rates are **input prices**. Lower rates hurt depositors.
 millions of dollars. The `insideSize` attribute gives the total in dollars.
 Each margin is a positive markdown, the difference
 between the bank's value of funds and the rate it pays, divided by that rate.
-This ratio can exceed one. The `group` column identifies each product's owner.
+This ratio can exceed one. The `ownerPre` column identifies each product's owner.
 
 ```{r market}
 library(antitrustBayes)
-data(pnb, package = "antitrustBayes")
+data(pnb, package = "antitrust")
 market <- bayes_market(
   prices = pnb$prices, quantities = pnb$quantities, margins = pnb$margins,
-  group = pnb$group, outside_price = 1, market_side = "input",
+  group = pnb$ownerPre, outside_price = 1, market_side = "input",
   insideSize = attr(pnb, "insideSize"), labels = pnb$bank
 )
-owner_post <- pnb$group
-owner_post[owner_post == attr(pnb, "target")] <- attr(pnb, "acquirer")
+owner_post <- pnb$ownerPost
 merger <- antitrust::counterfactual(ownership = owner_post)
 ```
 
-The bundled data support this illustration. The paper uses a later
-construction of the deposit rates and operating margins. See the
-[paper application](information-sets.html) for the distinction.
+The [paper application](information-sets.html) uses the same annual rates,
+total deposits and operating markdowns. This example supplies the slope
+and outside share. The paper estimates them and compares conduct models.
 
 The merger changes ownership alone. Both deposit products remain available
 and the banks receive no efficiency gains.
@@ -76,7 +75,7 @@ construct a baseline. `simulate()` solves the market under common ownership.
 Inspect the two merging banks first.
 
 ```{r rates}
-party <- pnb$group %in% c(attr(pnb, "acquirer"), attr(pnb, "target"))
+party <- pnb$ownerPre %in% c(attr(pnb, "acquirer"), attr(pnb, "target"))
 rates <- data.frame(bank = pnb$bank,
   before = as.numeric(calcPrices(result, TRUE)[[1]][1, ]),
   after = as.numeric(calcPrices(result, FALSE)[[1]][1, ]))
@@ -116,7 +115,7 @@ index <- calcPriceDelta(result, market = TRUE, index = "paasche")
 index[c("mean", "n_draws", "n_valid")]
 ```
 
-The proportional change of about −0.0317 means a 3.17% decline in the
+The proportional change of about −0.1603 means a 16.03% decline in the
 index. Check that every requested simulation succeeded. Here `mean` reports
 the effect for the one supplied state. Estimating uncertainty requires
 additional work.

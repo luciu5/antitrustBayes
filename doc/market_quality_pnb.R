@@ -29,12 +29,18 @@ save_once <- function(x, path) {
 prepare <- function() {
   if (identical(data_source, "bundled")) {
     inputs <- new.env(parent = emptyenv())
-    load(file.path(repo, "data/pnb.rda"), envir = inputs)
+    # Historical comparison only. Never substitute the corrected paper snapshot.
+    legacy <- Sys.getenv("MQ_PNB_BUNDLED_FILE")
+    if (!file.exists(legacy) ||
+        digest::digest(legacy, file = TRUE, algo = "sha256") !=
+          "8a83f6808e22a173414f680a13c9375a460a966e3e7511e3a4335adbcc927034")
+      stop("Set MQ_PNB_BUNDLED_FILE to data/pnb.rda from antitrustBayes 36214f2.")
+    load(legacy, envir = inputs)
     data <- inputs$pnb
     data$margin_observed <- is.finite(data$margins) & data$margins > 0
     data_source_info <- list(kind = "bundled PNB, separately labeled application",
-      path = file.path(repo, "data/pnb.rda"),
-      file_sha256 = digest::digest(file.path(repo, "data/pnb.rda"), file = TRUE, algo = "sha256"),
+      path = legacy,
+      file_sha256 = digest::digest(legacy, file = TRUE, algo = "sha256"),
       comparison = "price/share summary agrees with rich_main; margin inputs differ; differences are not likelihood-only")
   } else if (data_source %in% c("mergerBayes", "archived")) {
   # Import only the retrieved preparation function, never execute its runner.

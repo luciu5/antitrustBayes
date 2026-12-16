@@ -18,7 +18,6 @@ Description: Bayesian estimation of differentiated products demand and supply
 License: CC0
 License_is_FOSS: yes
 Encoding: UTF-8
-LazyData: true
 Roxygen: list(markdown = TRUE)
 Depends:
     R (>= 4.1.0),
@@ -57,7 +56,6 @@ Collate:
     'nutpie_backend.R'
     'conditional_k.R'
     'conduct.R'
-    'data.R'
     'decisions.R'
     'estimate.R'
     'share_basis.R'

@@ -1,15 +1,14 @@
 test_that("the public supplied-state merger runs quietly without CmdStan", {
   withr::local_envvar(CMDSTAN = tempfile("absent-cmdstan-"))
-  data("pnb", package = "antitrustBayes", envir = environment())
+  data("pnb", package = "antitrust", envir = environment())
   params <- bayes_params(alpha = 1, s0 = 0.015, supply_model = 1L)
   market <- bayes_market(
     prices = pnb$prices, quantities = pnb$quantities, margins = pnb$margins,
-    group = pnb$group, outside_price = 1, market_side = "input",
+    group = pnb$ownerPre, outside_price = 1, market_side = "input",
     insideSize = attr(pnb, "insideSize"), labels = pnb$bank
   )
   fit <- bayes_specify(params, market)
-  owner_post <- pnb$group
-  owner_post[owner_post == attr(pnb, "target")] <- attr(pnb, "acquirer")
+  owner_post <- pnb$ownerPost
   warnings <- character()
   result <- withCallingHandlers(
     simulate(fit, antitrust::counterfactual(ownership = owner_post), mc.cores = 1L),
@@ -21,6 +20,15 @@ test_that("the public supplied-state merger runs quietly without CmdStan", {
   post <- result@price_post[[1L]]
   expect_equal(as.numeric(pre[1, ]), pnb$prices, tolerance = 1e-8)
   expect_true(all(is.finite(post)))
+  expect_identical(ncol(post), 39L)
+  # The Paasche basket uses postmerger quantities, including rival responses.
+  weights <- result@shares_post[[1L]][1, ]
+  direct <- sum(weights * post[1, ]) / sum(weights * pre[1, ]) - 1
+  index <- calcPriceDelta(result, market = TRUE, index = "paasche")
+  expect_equal(unname(index[["mean"]]), direct, tolerance = 1e-8)
+  expect_equal(round(100 * direct, 2), -16.03)
+  expect_true(all(post[1, pnb$ownerPre %in% c("298816", "889018")] <
+                  pre[1, pnb$ownerPre %in% c("298816", "889018")]))
   expect_gt(max(abs(post - pre)), 1e-6)
 })
 
@@ -91,7 +99,7 @@ test_that("the documented estimation call reaches the backend before compilation
   readme <- test_path("..", "..", "README.md")
   skip_if_not(file.exists(readme),
     "README extraction is repository-only; public backend dispatch has separate tests.")
-  data("pnb", package = "antitrustBayes", envir = environment())
+  data("pnb", package = "antitrust", envir = environment())
   lines <- readLines(readme, warn = FALSE)
   start <- grep("^estimated_fit <- bayes_est\\(", lines)
   expect_length(start, 1L)

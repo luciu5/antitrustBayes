@@ -1,6 +1,6 @@
 .libPaths(c("d:/Projects/antitrustBayes/tmp_lib", .libPaths()))
 library(antitrustBayes)
-data(pnb)
+data(pnb, package = "antitrust")
 
 models <- c("bertrand", "cournot", "auction", "monopolistic")
 model_names <- c("Bertrand", "Cournot", "Auction", "MonCom")
@@ -11,7 +11,7 @@ for (i in seq_along(models)) {
   cat("\n=== Estimating:", model_names[i], "with use_cutoff=TRUE ===\n")
   fits[[model_names[i]]] <- bayes_est(
     prices = pnb$prices, quantities = pnb$quantities, margins = pnb$margins,
-    market = rep("PHL", nrow(pnb)), group = pnb$group,
+    market = rep("PHL", nrow(pnb)), group = pnb$ownerPre, market_side = "input",
     supply_model = models[i], use_cutoff = TRUE, use_rho = FALSE,
     prior_manifest = "baseline", model_prior = model_priors[[models[i]]],
     stan_options = list(chains = 4, iter = 2000, warmup = 1000, cores = 4,
@@ -52,8 +52,7 @@ for (nm in model_names) {
 }
 
 # Simulate merger
-owner_post <- pnb$group
-owner_post[owner_post == "889018"] <- "298816"
+owner_post <- pnb$ownerPost
 
 cat("\n=== Simulating Merger (Bertrand) ===\n")
 sim_b <- bayes_sim(fits$Bertrand, ownerPost = owner_post, n_draws = 200)

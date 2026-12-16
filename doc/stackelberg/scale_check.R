@@ -1,8 +1,8 @@
 # Prespecified scale sensitivity: probability geometry, not an estimated fit.
 args <- commandArgs(TRUE)
 out <- if(length(args)) args[1] else "doc/stackelberg"
-load("data/pnb.rda")
-sizes <- sort(tapply(pnb$quantities,pnb$group,sum)/sum(pnb$quantities),decreasing=TRUE)
+data(pnb, package = "antitrust")
+sizes <- sort(tapply(pnb$quantities,pnb$ownerPre,sum)/sum(pnb$quantities),decreasing=TRUE)
 scales <- c(.0025,.005,.01,.02,.2)
 cutoff <- .03
 rows <- lapply(scales,function(tau) {

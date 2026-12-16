@@ -480,7 +480,7 @@ sensitivity specification.}
 \examples{
 \donttest{
 # Philadelphia National Bank example (single market, 39 banks)
-data(pnb, package = "antitrustBayes")
+data(pnb, package = "antitrust")
 
 # Estimate Bayesian logit demand + Bertrand supply
 fit <- bayes_est(
@@ -488,7 +488,7 @@ fit <- bayes_est(
   quantities = pnb$quantities,
   margins = pnb$margins,
   market = rep("PNB", nrow(pnb)),
-  group = pnb$group,
+  group = pnb$ownerPre, market_side = "input",
   demand_model = "logit",
   supply_model = "bertrand",
   stan_options = list(chains = 2, iter = 1000, warmup = 500)
@@ -497,8 +497,7 @@ fit
 
 # Simulate the PNB-Girard Trust merger
 # Build post-merger ownership: merge acquirer (298816) and target (889018)
-owner_post <- pnb$group
-owner_post[owner_post == "889018"] <- "298816"
+owner_post <- pnb$ownerPost
 
 merger <- antitrust::counterfactual(ownership = owner_post)
 result <- simulate(fit, merger, n_draws = 200)

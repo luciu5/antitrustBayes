@@ -8,7 +8,7 @@ Keep this reference fixed when comparing Tables 6, 7 and 10.
 
 | Task | Source | Interpretation |
 |---|---|---|
-| Learn the API | Bundled `pnb`, supplied parameters | Illustrative 39-bank market with an earlier rate construction |
+| Learn the API | `antitrust::pnb`, supplied parameters | The paper’s 39-bank snapshot with illustrative demand parameters |
 | Reproduce reported summaries | `inst/extdata/pnb-posterior.csv` | Saved model probabilities and price-index distributions from the paper |
 | Reconstruct the banking application | `data/analysis/supreme_data_operating_v3.RData` in the paper checkout | Annual rates per dollar of total deposits and observed accounting margins |
 | Estimate with current defaults | Specification 15 | New Gaussian relative-share fits separate demand shocks from measurement error |
@@ -18,6 +18,24 @@ uses specification 14 with relative shares, combined residuals and observed-shar
 anchoring. Primary and secondary seeds were 19091 and 29091. The run status is
 `passed_with_review`. The full-panel fits had divergences under both seeds.
 Inspect the saved diagnostic review before using the results.
+
+## Reconcile the shared snapshot
+
+The [extraction script](https://github.com/luciu5/antitrust/blob/master/data-raw/pnb.R)
+selects event 1 in 1960, checks the source file digest and sorts by deposits.
+Join on `ownerPre` and `tophold`, not row numbers. All 39 IDs and deposit
+totals agree with the previous Bayesian example. The old rates used time
+and savings deposits as the denominator. The shared data use total deposits
+for annual rates and divide the operating markdown level by that rate.
+The historical 38-bank deterministic example omitted Delaware County
+National Bank (312217). The shared snapshot includes its $71.872 million.
+The outside option is a modeling choice and is absent from the data.
+
+The frozen market-quality comparison's optional `bundled` input predates
+this change. For that comparison alone, export the original file from
+the antitrustBayes checkout with `git show 36214f2:data/pnb.rda > /tmp/pnb-old.rda`
+and set `MQ_PNB_BUNDLED_FILE` to the exported path. The runner checks
+its digest before loading it.
 
 ## Check the archived tables without sampling
 

@@ -184,11 +184,11 @@ and its `pnb` table in matching product order. This is a separate policy calcula
 with its own possible solver failures.
 
 ```r
-party_idx <- which(pnb$group %in%
+party_idx <- which(pnb$ownerPre %in%
                     c(attr(pnb, "acquirer"), attr(pnb, "target")))
 hmt_draws <- HypoMonTest(estimated_result, prodIndex = party_idx,
                          ssnip = -.05, posterior = TRUE)
-requested <- estimated_result@n_draws
+requested <- simulation_diagnostics(estimated_result)$summary$requested
 c(requested = requested, returned = length(hmt_draws),
   valid = sum(!is.na(hmt_draws)))
 if (length(hmt_draws) != requested || anyNA(hmt_draws)) {

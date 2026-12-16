@@ -2,7 +2,7 @@
 
 How much do you need to know about competition to predict a merger's effects?
 In the bank example below, a merger lowers the market deposit-rate index
-by **3.17% under Bertrand competition** and **0% under monopolistic
+by **16.03% under Bertrand competition** and **0% under monopolistic
 competition**. The observations are the same. The difference is what each
 bank believes it can gain by winning deposits from its future partner.
 
@@ -28,7 +28,7 @@ and the command to verify the banking exhibits without sampling.
 
 In a fresh R session (R 4.1 or later), install the package and its structural dependencies
 with the ecosystem installer. This GitHub development package requires
-antitrust 1.0.1 and coordination 0.1.1 or later. Trade applications use
+the current antitrust build with the 39-bank `pnb` data and coordination 0.1.1 or later. Trade applications use
 trade 0.9.1 or later. CmdStanR is an R package dependency even when
 working with supplied draws.
 
@@ -52,21 +52,20 @@ browseVignettes("antitrustBayes")
 
 ## Quick start
 
-The bundled `pnb` market contains 39 banks. Philadelphia National Bank and
+The shared `antitrust::pnb` market contains 39 banks from the 1960 paper snapshot. Philadelphia National Bank and
 Girard Trust Corn Exchange Bank come under common ownership without cost
 savings. Banks buy deposits, so a lower rate hurts depositors.
 
 ```r
 library(antitrustBayes)
-data(pnb, package = "antitrustBayes")
+data(pnb, package = "antitrust")
 
 market <- bayes_market(
   prices = pnb$prices, quantities = pnb$quantities, margins = pnb$margins,
-  group = pnb$group, outside_price = 1, market_side = "input",
+  group = pnb$ownerPre, outside_price = 1, market_side = "input",
   insideSize = attr(pnb, "insideSize"), labels = pnb$bank
 )
-owner_post <- pnb$group
-owner_post[owner_post == attr(pnb, "target")] <- attr(pnb, "acquirer")
+owner_post <- pnb$ownerPost
 scenario <- antitrust::counterfactual(ownership = owner_post)
 
 rate_change <- function(code) {
@@ -78,14 +77,15 @@ rate_change <- function(code) {
 }
 round(vapply(c(Bertrand = 1L, Monopolistic = 2L), rate_change, numeric(1)), 2)
 #>     Bertrand Monopolistic
-#>        -3.17         0.00
+#>        -16.03         0.00
 ```
 
 The Paasche index compares payments for the postmerger mix of deposits at
-the two sets of rates. A 3.17% decline is a **relative change** in the
+the two sets of rates. A 16.03% decline is a **relative change** in the
 index. The example supplies Logit sensitivity and the outside share for
-illustration. The paper measures rates as annual interest per dollar of total
-deposits and uses revised operating margins. Its estimates appear in the
+illustration. Both workflows use annual interest per dollar of total
+deposits and the same operating markdowns. The paper estimates demand
+and averages across conduct models. Its estimates appear in the
 [posterior workflow](vignettes/posterior-workflow.Rmd).
 
 ## Guides
@@ -132,13 +132,13 @@ cmdstanr::check_cmdstan_toolchain()
 cmdstanr::install_cmdstan()
 ```
 
-This optional example applies the paper's two choices to the **bundled
+This optional example applies the paper's two choices to the **shared
 snapshot**. It compiles a Stan model and runs HMC.
 
 ```r
 estimated_fit <- bayes_est(
   prices = pnb$prices, quantities = pnb$quantities, margins = pnb$margins,
-  market = rep("pnb", nrow(pnb)), group = pnb$group,
+  market = rep("pnb", nrow(pnb)), group = pnb$ownerPre,
   supply_model = "bertrand", market_side = "input",
   share_basis = "relative", share_residual_model = "combined",
   prior_manifest = "baseline"

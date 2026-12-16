@@ -1,6 +1,6 @@
 devtools::load_all()
 
-data(pnb)
+data(pnb, package = "antitrust")
 
 # Both models on same sample: restrict to L < 1 (required by CES)
 pnb_sub <- pnb[pnb$margins < 1, ]
@@ -16,7 +16,7 @@ fit_logit <- bayes_est(
   quantities   = pnb_sub$quantities,
   margins      = pnb_sub$margins,
   market       = rep("PNB", nrow(pnb_sub)),
-  group        = pnb_sub$group,
+  group        = pnb_sub$ownerPre,
   demand_model = "logit",
   market_side  = "output",
   supply_model = "bertrand",
@@ -33,7 +33,7 @@ fit_ces <- bayes_est(
   quantities   = pnb_sub$quantities,
   margins      = pnb_sub$margins,
   market       = rep("PNB", nrow(pnb_sub)),
-  group        = pnb_sub$group,
+  group        = pnb_sub$ownerPre,
   demand_model = "ces",
   market_side  = "output",
   supply_model = "bertrand",
