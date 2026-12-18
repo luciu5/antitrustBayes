@@ -156,9 +156,10 @@ do not retroactively change saved fits or establish universal HMC improvement.
 `antitrust` owns common structural/counterfactual machinery; `coordination` owns
 fringe/Stackelberg models. Read [DESCRIPTION](../DESCRIPTION) for dependency
 minima and [CI](../.github/workflows/qa.yml) for dependency selection and the
-canonical R version. Current minima are `antitrust >= 0.99.43.9000`,
-`coordination >= 0.1.0`, and `cmdstanr >= 0.9.0`; optional policy integration
-uses `trade >= 0.9.0`. Ordinary development CI resolves antitrust/trade `master`
+canonical R version. Current minima are `antitrust >= 1.0.1`,
+`coordination >= 0.1.1`, and `cmdstanr >= 0.9.0`; optional policy integration
+uses `trade >= 0.9.1`. R-universe builds resolve CmdStanR from the Stan
+repository listed in `Additional_repositories`. Ordinary development CI resolves antitrust/trade `master`
 and coordination `main`, records their SHAs, and pins CmdStanR. Release runs
 use the full dependency SHAs described below. Historical executed reports
 retain their earlier compatible stacks. The ordinary tier explicitly excludes Nutpie/BridgeStan;

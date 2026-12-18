@@ -32,6 +32,7 @@ Imports:
     loo (>= 2.5.0),
     parallel,
     stats
+Additional_repositories: https://stan-dev.r-universe.dev
 Suggests:
     trade (>= 0.9.1),
     testthat (>= 3.0.0),
