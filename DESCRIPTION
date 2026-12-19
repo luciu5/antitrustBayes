@@ -1,6 +1,6 @@
 Package: antitrustBayes
 Title: Bayesian Counterfactual Simulation for Antitrust Analysis
-Version: 0.3.0.9002
+Version: 0.3.0.9003
 Author: Charles Taragin
 Maintainer: Charles Taragin <ctaragin+antitrustr@gmail.com>
 Authors@R: c(
@@ -23,9 +23,9 @@ Depends:
     R (>= 4.1.0),
     methods
 Imports:
-    antitrust (>= 1.0.1),
+    antitrust (>= 1.0.1.9001),
     cmdstanr (>= 0.9.0),
-    coordination (>= 0.1.1),
+    coordination (>= 0.1.1.9001),
     bridgesampling (>= 1.1.0),
     digest,
     posterior,
@@ -83,6 +83,7 @@ Collate:
     'stackelberg_comparison.R'
     'theory.R'
     'validation.R'
+    'Comparison.R'
 URL: https://luciu5.github.io/antitrustBayes/, https://github.com/luciu5/antitrustBayes
 BugReports: https://github.com/luciu5/antitrustBayes/issues
 SystemRequirements: CmdStan and a C++ toolchain (for CmdStanR estimation)

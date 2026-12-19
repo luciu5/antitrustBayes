@@ -82,3 +82,8 @@ export(simulation_diagnostics)
 exportMethods(calcPrices)
 exportMethods(checkEquilibrium)
 importFrom(antitrust,checkEquilibrium)
+
+export(compare)
+importFrom(antitrust,compare)
+importFrom(antitrust,comparison_data)
+exportMethods(comparison_data)

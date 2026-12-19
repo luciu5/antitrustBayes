@@ -36,6 +36,9 @@ test_that("simulate handles point and multi-draw specified fits", {
     mc.cores = 1L
   ))
   expect_s4_class(point_result, "BayesSim")
+  cmp <- compare(point_result, outcomes = "price", market = FALSE)
+  expect_equal(cmp$post, as.numeric(point_result@price_post[[1L]][1L, ]))
+  expect_true(all(cmp$n_valid == 1L))
   expect_equal(point_result@n_draws, 1L)
   expect_equal(as.integer(point_result@n_valid), 1L)
   expect_s4_class(point_result@sims[[1L]][[1L]], "Logit")

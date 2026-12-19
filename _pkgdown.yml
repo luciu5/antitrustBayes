@@ -39,6 +39,7 @@ articles:
 reference:
 - title: Specify a market and simulate a merger
   contents:
+  - compare
   - bayes_market
   - bayes_params
   - bayes_specify

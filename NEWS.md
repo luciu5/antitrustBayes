@@ -1,3 +1,7 @@
+# antitrustBayes 0.3.0.9003
+
+- Add `compare()` for final predictions and within-model counterfactual changes.
+
 # antitrustBayes 0.3.0.9002
 
 - Load `data(pnb, package = "antitrust")` for the 39-bank mergerBayes snapshot. Use `ownerPre` for the group and `ownerPost` for the merger. Correcting the rate denominator changes the supplied-state Bertrand decline from 3.17% to 16.03%. Archived paper results are unchanged.
