@@ -11,7 +11,7 @@ as_antitrust_fit(object, spec = NULL, ...)
 by the package's posterior-realization helper.}
 
 \item{spec}{An \code{antitrust_model_spec}. Defaults to a mapping from
-\code{object@supply_model} (see \code{\link{model_spec}} in
+\code{object@supply_model} (see \code{\link[antitrust]{model_spec}} in
 \pkg{antitrust}).}
 
 \item{...}{Additional arguments passed to the public

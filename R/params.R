@@ -639,7 +639,7 @@ build_conduct_object <- function(params, draw_idx, market, ownerPre, ownerPost,
 #' @param object A \code{BayesConductLogit} or \code{BayesConductCES} built
 #'   by the package's posterior-realization helper.
 #' @param spec An \code{antitrust_model_spec}. Defaults to a mapping from
-#'   \code{object@supply_model} (see \code{\link{model_spec}} in
+#'   \code{object@supply_model} (see \code{\link[antitrust]{model_spec}} in
 #'   \pkg{antitrust}).
 #' @param ... Additional arguments passed to the public
 #'   \code{antitrust::specify()} constructor for the baseline realization.
