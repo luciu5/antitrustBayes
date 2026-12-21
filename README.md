@@ -26,16 +26,25 @@ and the command to verify the banking exhibits without sampling.
 
 ## Installation
 
-In a fresh R session (R 4.1 or later), install the package and its structural dependencies
-with the ecosystem installer. This GitHub development package requires
-the current antitrust build with the 39-bank `pnb` data and coordination 0.1.1 or later. Trade applications use
-trade 0.9.1 or later. CmdStanR is an R package dependency even when
-working with supplied draws.
+In a fresh R session, install from [R-universe](https://oligopod.r-universe.dev/packages).
 
 ```r
-source("https://raw.githubusercontent.com/luciu5/competitiontoolbox/master/tools/install_iovrse.R")
-install_iovrse(packages = "antitrustBayes")
+install.packages("antitrustBayes", repos = c(
+  oligopod = "https://oligopod.r-universe.dev",
+  Stan = "https://stan-dev.r-universe.dev",
+  CRAN = "https://cloud.r-project.org"
+))
 ```
+
+For GitHub development builds, use the [shared installer](https://github.com/oligopod/ioverse).
+It builds guides with Pandoc by default. Set `build_vignettes = FALSE` to skip them.
+
+```r
+source("https://raw.githubusercontent.com/oligopod/ioverse/main/tools/install_ioverse.R")
+install_ioverse("antitrustBayes")
+```
+
+CmdStanR is required even for supplied draws. See [DESCRIPTION](DESCRIPTION) for dependency minima.
 
 The example below needs neither a CmdStan executable nor a C++ toolchain.
 The installer can omit local guides. To install the guides as well, make
