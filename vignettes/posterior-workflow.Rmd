@@ -20,11 +20,15 @@ models <- c("Monopolistic competition", "Bertrand", "Bertrand core-fringe",
 stopifnot(identical(snapshot$model, c("MC", "B", "BF", "BS", "C", "CF", "CS", "BMA")))
 ```
 
-Would a Philadelphia National Bank–Girard merger have reduced deposit rates?
-With 1960 records alone, the estimated decline is **16.35% under Bertrand**
-and **9.79% after averaging over conduct models**. The difference comes largely
-from a 40% posterior probability that banks act independently. Under that
-model a change in ownership alone leaves rates unchanged.
+How does uncertainty about bank competition affect the forecast for
+the Philadelphia National Bank–Girard merger? Using 1960 records alone,
+we compare the citywide deposit-rate index under common and separate
+ownership. The predicted decline is **16.35% under Bertrand
+competition** and **9.79% after averaging over conduct models**.
+
+Much of the difference comes from a 40% posterior probability that
+banks act independently. Under that model a change in ownership alone
+leaves rates unchanged.
 
 These are forecasts for an unconsummated merger. They come from Charles
 Taragin's [*Conduct Learning, Limited Evidence, and the Effects of Mergers and

@@ -13,11 +13,15 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
-In [Simulating a bank merger](pnb-merger.html), the same banks and the same
-merger produced a 16.03% deposit-rate decline under Bertrand competition and
-no decline under monopolistic competition. Can we tell which account of
-competition is more credible before the merger? Start by comparing **margins
-at small and large firms**.
+Can margins at small and large banks tell us how banks compete for
+deposits? The answer matters for [the bank merger simulation](pnb-merger.html).
+With the same data and demand parameters, the acquisition lowers the
+deposit-rate index by 16.03% under Bertrand competition and leaves it
+unchanged under monopolistic competition.
+
+We compare the margins each model predicts as a firm's market share
+grows, then ask how much we can learn when we do not know the share
+of customers who choose the outside option.
 
 ## Why can several games explain the same observations?
 

@@ -13,10 +13,12 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
-What would Philadelphia National Bank pay depositors if it acquired Girard
-Trust Corn Exchange Bank? In the example below, the market deposit-rate
-index falls about **16.03% under Bertrand competition**. Under monopolistic
-competition, the same merger leaves rates unchanged.
+How would Philadelphia National Bank's acquisition of Girard Trust Corn
+Exchange Bank affect depositors across the city? With the same observed
+rates and demand parameters, two models of bank conduct give different
+answers. Relative to separate ownership, the market deposit-rate index
+falls **16.03% under Bertrand competition** and **stays unchanged under
+monopolistic competition**.
 
 Why would ownership matter? Before the merger, Philadelphia National can
 attract deposits from Girard by paying a higher rate. After the merger, a

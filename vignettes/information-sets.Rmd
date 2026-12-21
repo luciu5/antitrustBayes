@@ -29,15 +29,16 @@ stopifnot(all(round(rivalry, 1) == c(72.5, 53.1, 82.1, 85.4)),
           all(round(exact, 1) == c(76.4, 56.8, 83.3, 85.7)))
 ```
 
-An investigator assessing a bank merger has one year's deposit rates, balances
-and accounting margins. Would it be more useful to obtain the same banks'
-records over time or comparable records from other cities?
+An investigator has one year of deposit rates, balances and accounting
+margins. To predict how a bank merger would affect depositors, should
+the investigator look for earlier records from the same banks or
+evidence from other cities?
 
-For the proposed Philadelphia National Bank–Girard merger, the choice
-makes a striking difference. **Philadelphia's history predicts a 16.53%
-decline in the citywide deposit-rate index. Adding the histories of four
-other markets brings that forecast down to 5.37%.** Both forecasts concern
-the same banks, the same merger and the same year.
+Keep the proposed Philadelphia National Bank–Girard merger and the 1960
+Philadelphia market fixed. Using Philadelphia's history, the model
+average predicts a **16.53% decline in the citywide deposit-rate index**
+relative to separate ownership. Adding the histories of four other
+markets reduces the predicted decline to **5.37%**.
 
 This guide follows Charles Taragin's [*Conduct Learning, Limited Evidence,
 and the Effects of Mergers and Tariffs*](https://github.com/luciu5/mergerBayes/blob/ca3820039e63121473316b6f3a4e53a4d5263657/doc/mergerbayes.pdf),
