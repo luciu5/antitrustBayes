@@ -1,3 +1,7 @@
+# antitrustBayes 0.3.0.9004
+
+- Separate backend setup, bridge restoration and fit provenance and share dependency checks across both test jobs.
+
 # antitrustBayes 0.3.0.9003
 
 - Add `compare()` for final predictions and within-model counterfactual changes.
