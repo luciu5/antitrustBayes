@@ -1,0 +1,94 @@
+name: Set up Bayesian QA dependencies
+description: Install the selected structural stack and verify CmdStanR without optional backends
+runs:
+  using: composite
+  steps:
+    - name: Select structural dependency refs
+      id: dependency-refs
+      shell: bash
+      run: python3 ci/select-refs.py
+
+    - name: Set up Pandoc
+      uses: r-lib/actions/setup-pandoc@v2
+
+    # Explicit dependencies keep nutpieR/bridgestan out of the default tier.
+    # This explicit list contains third-party packages only. Structural
+    # packages are installed below from verified checkouts so coordination's
+    # Remotes field cannot replace the selected exact pins.
+    - name: Install ordinary dependencies
+      uses: r-lib/actions/setup-r-dependencies@v2
+      with:
+        cache: false
+        install-pandoc: false
+        dependencies: 'c("Depends", "Imports", "LinkingTo")'
+        packages: |
+          any::BB
+          any::numDeriv
+          any::nleqslv
+          any::SQUAREM
+          any::bridgesampling
+          any::digest
+          any::posterior
+          any::loo
+          github::stan-dev/cmdstanr@${{ env.CMDSTANR_SHA }}
+          any::testthat
+          any::pkgload
+          any::knitr
+          any::rmarkdown
+          any::ggplot2
+          any::bayesplot
+          any::rcmdcheck
+
+    - name: Install and record verified structural dependencies
+      id: stack
+      env:
+        ANTITRUST_SELECTED_REF: ${{ steps.dependency-refs.outputs.antitrust_ref }}
+        COORDINATION_SELECTED_REF: ${{ steps.dependency-refs.outputs.coordination_ref }}
+        TRADE_SELECTED_REF: ${{ steps.dependency-refs.outputs.trade_ref }}
+      shell: bash
+      run: bash ci/install-stack.sh
+
+    - name: Verify antitrust against DESCRIPTION
+      uses: oligopod/ioverse/.github/actions/verify-dependency@7bf724fdcb82620c3696a794c95bbbb519dfb4b6
+      with:
+        package: antitrust
+        source: ${{ steps.stack.outputs.antitrust_dir }}
+        sha: ${{ steps.stack.outputs.antitrust_sha }}
+
+    - name: Verify coordination against DESCRIPTION
+      uses: oligopod/ioverse/.github/actions/verify-dependency@7bf724fdcb82620c3696a794c95bbbb519dfb4b6
+      with:
+        package: coordination
+        source: ${{ steps.stack.outputs.coordination_dir }}
+        sha: ${{ steps.stack.outputs.coordination_sha }}
+
+    - name: Verify trade against DESCRIPTION
+      uses: oligopod/ioverse/.github/actions/verify-dependency@7bf724fdcb82620c3696a794c95bbbb519dfb4b6
+      with:
+        package: trade
+        source: ${{ steps.stack.outputs.trade_dir }}
+        sha: ${{ steps.stack.outputs.trade_sha }}
+
+    - name: Check structural release pins and regression fixtures
+      if: env.RELEASE_PIN_BUILD == 'true'
+      shell: bash
+      env:
+        ANTI_DIR: ${{ steps.stack.outputs.antitrust_dir }}
+        COORD_DIR: ${{ steps.stack.outputs.coordination_dir }}
+        TRADE_DIR: ${{ steps.stack.outputs.trade_dir }}
+        ANTI_SHA: ${{ steps.stack.outputs.antitrust_sha }}
+        COORD_SHA: ${{ steps.stack.outputs.coordination_sha }}
+      run: |
+        Rscript --vanilla ci/test-verified-dependency-metadata.R \
+          "$ANTI_DIR" "$COORD_DIR" "$TRADE_DIR" "$ANTI_SHA" "$COORD_SHA"
+
+    - name: Verify optional-free installation and CmdStanR pin
+      shell: Rscript {0}
+      run: |
+        stopifnot(!requireNamespace("nutpieR", quietly = TRUE),
+                  !requireNamespace("bridgestan", quietly = TRUE),
+                  identical(utils::packageDescription("cmdstanr")$RemoteSha,
+                            Sys.getenv("CMDSTANR_SHA")))
+        for (package in c("antitrust", "coordination", "trade", "cmdstanr", "posterior")) {
+          cat(package, as.character(utils::packageVersion(package)), find.package(package), "\n")
+        }

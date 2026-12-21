@@ -17,9 +17,10 @@ existing `master`/`main` bootstrap refs.
 ## Structural dependency metadata regression
 
 Release-pin CI runs [`test-verified-dependency-metadata.R`](test-verified-dependency-metadata.R)
-after installing the selected dependency checkouts. The script extracts both
-R verification heredocs from `qa.yml` and executes them against those source
-checkouts and the installed packages. It covers the `antitrust` source and
+after installing the selected dependency checkouts. Both QA jobs use the [same setup action](setup-stack/action.yml).
+The pinned ioverse action checks revisions, installed versions and dependency
+minima from DESCRIPTION. Release runs also invoke the [metadata verifier](verify-dependency-metadata.R)
+against each selected source and installed package. It covers the `antitrust` source and
 installed metadata with no `Remotes` field, the coordination release file
 (`.github/antitrust-release-sha`), the trade `Remotes` pins, and source/installed version mismatches. To run
 the same check locally, select a library containing the installed package set

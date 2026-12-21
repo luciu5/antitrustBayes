@@ -407,7 +407,8 @@ nutpie_evidence_main <- function() {
   manifest_path <- file.path(directory, "manifest.rds")
   identity <- list(script_hash = digest::digest(file = file.path(repository, "doc", "validation", "nutpie_evidence_validation.R"), algo = "sha256"),
     fixture_hash = backend_manifest$fixture_hash, source_hash = backend_manifest$source_hash,
-    r_source_hash = vapply(c("R/bma.R", "R/estimate.R", "R/nutpie_backend.R", "R/sampler_backend.R", "R/model_universe.R",
+    r_source_hash = vapply(c("R/bma.R", "R/bridge_context.R", "R/evidence_contract.R",
+      "R/estimate.R", "R/estimation_backend.R", "R/nutpie_backend.R", "R/sampler_backend.R", "R/model_universe.R",
       "doc/validation/nutpie_backend_validation.R"),
       function(path) digest::digest(file = file.path(repository, path), algo = "sha256"), character(1)),
     tasks = nutpie_evidence_tasks(), repetitions = 3L, max_cores = 2L,

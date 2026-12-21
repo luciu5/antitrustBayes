@@ -15,120 +15,28 @@ execution and failure reporting. Named ownership vectors update products by
 label. See the [simulation regressions](../tests/testthat/test-simulation-pipeline.R)
 for panel selection, exact roles, ambiguous labels and failed draws.
 
-The [December 15 merger recovery replay](validation/merger_recovery_20261215.md)
-compares predicted and true price indices using six sealed fits. Demand shocks
-improved both Paasche measures for the two Logit fixtures. CES results varied
-by index. This simulation study uses posterior demand states. The paper uses
-combined residuals and observed-share conditioning.
-The [measurement-prior sensitivity check](validation/measurement_prior_sensitivity_20261215.md)
-reweights those saved draws. Both Logit rankings held across the central
-range. The CES market ranking changed with the prior.
-
-Logit and CES relative-share fits use an exact Gaussian calculation whenever
-the same quality groups occur once in each period. Markets can have different
-numbers of firms and periods. Global quality is evaluated jointly. Missing
-margins can span whole periods; partially paired periods use the general
-conditional density. The same checks apply to generated quantities. Fully
-paired, rank-stable Logit fringe and Stackelberg panels also reuse supply
-calculations across ordered-k states. Older fits retain their sealed sources.
-When some declared counts have exactly zero prior probability, new ordered-k
-fits skip those counts in the likelihood and report the full support. Omitting
-`k_prior` gives each declared count equal weight.
-
-Input Logit counterfactuals default to signed rates for supported simultaneous and
-exact ordered games. Use `price_domain = "positive"` for a positive-rate restriction.
-See the [rate-domain regressions](../tests/testthat/test-real-rate-simulation.R)
-and [cross-package solver comparisons](validation/signed_rate_solvers_20261122.md).
-
-Native Stackelberg and ordered-k core-fringe counterfactuals can keep a solved
-path per posterior draw when the installed coordination package supports paths.
-The public posterior summaries still compare the terminal step. See the
-[path and firm-identity regressions](../tests/testthat/test-stackelberg-r-contract.R).
-
-The [panel tests](../tests/testthat/test-relative-panel-targets.R) compare complete
-generated outputs, normalized densities and gradients at fixed initialization.
-Set `RUN_RELATIVE_PANEL_STAN=true` for the `relative-panel-targets` filter;
-`RUN_BALANCED_PANEL_STAN=true` runs the additional ordered-k score challenge
-in the `balanced-panel` filter. Neither check requires HMC.
-[Bridge regressions](../tests/testthat/test-bridge-score-reuse.R) check reuse
-of posterior scores across normal and Warp-III repetitions, including RNG and
-Monte Carlo errors. The [November 22 validation](validation/relative_panel_validation_20261122.md)
-records the native comparisons and peak memory for serial compilation, testing and sampling.
-It also reports paired four-chain timings and mixing diagnostics for six declared
-leader counts with all prior mass on three leaders.
-
-The 2026-11-08 total/fraction extraction closeout preserves the economic quality-SD alias
-through nested conditional-quality recovery. Focused `posterior-quality` and
-`selective-extraction` fixtures verify distinct economic/total scales and
-nonzero-quality no-op policies without changing targets or specification 14.
-The downstream installation includes additional uncommitted source changes;
-its recorded Git SHA alone does not reproduce that build. See the mergerBayes
-execution ledger for this closeout's source/build provenance and scope.
-
-Opt-in [anchored Logit price scaling](validation/anchored_price_standardization.md)
-has deterministic source checks; installed integration and empirical refits
-remain pending the shared-library dependency refresh.
-
-Current package version is `0.3.0.9002`, model specification 15. New Gaussian
-relative-share Logit/CES fits default to persistent quality plus period demand
-and independent measurement error. Counterfactuals retain the jointly recovered
-quality, period demand and role states. See the
-[demand-state contract](share_residual_demand_state.md).
-Specification-14 fits retain their original model and verified frozen kernels;
-new-model inference/evidence is required before adopting updated model weights.
-Estimated-fit counterfactuals default to fitted posterior demand and role states;
-observed-share anchoring is an explicit alternative. Specified fits retain
-their supplied-state/calibration route. See the
-[counterfactual default contract and local verification](validation/posterior_policy_default_20261108.md).
-The historical simulation-default change does not invalidate compatible inference. Relative-share
-Option B for Logit/CES was validated 2026-10-23 at version `0.2.0.9009`.
-See the bounded
-[implementation results](validation/relative_share_implementation/README.md),
-including the preserved incomplete noiseless CES panel stress attempt.
-The 2026-11-01 [coordinated release gate](validation/coordinated_release_gate_results.md)
-passed 20/20 frozen inference criteria and 32/32 independent baseline/merger
-FOCs on fresh current relative-share Logit/CES panel fits; broad recovery
-remains separate. Package checks now have no errors, warnings, or NOTEs.
-The previous committed baseline is `01e5a22` (version `0.2.0.9008`, specification 13).
-This is the current operational agenda and navigation entrypoint. Topic contracts
-and results remain the detailed sources; historical checklists do not select work.
-Update this index when a completed task changes a status or verification route.
-
-The [replication guide](replication.md) records the historical banking
-run and distinguishes the project lockfile from estimation provenance.
-Older exploratory scripts are preserved in [validation/exploratory](validation/exploratory).
-Use the exhibit script above to verify the published summaries.
-
 ## Current development
 
-The specification-15 package implementation includes the estimated measurement
-prior, four production kernels, version-4 complete-demand policy plans and an
-explicit original-model route. Six bounded known-truth fits completed with zero
-divergences/depth hits, maximum R-hat 1.00934 and minimum bulk ESS 573; all
-2,200 draw/market-year policies passed independent FOCs and no-op checks.
-The ordinary non-HMC suite passed, with optional sampling skips and retained
-warnings. See the [integration evidence](validation/residual_model_integration_results.md)
-for native likelihood checks, sampler diagnostics, initial reporting failures,
-saved-fit compatibility and package-check results. No full paper rerun or new
-model probabilities are implied by this validation.
+Model specification 15 uses persistent quality, period demand and independent
+measurement error for new Gaussian relative-share fits. See the
+[demand-state contract](share_residual_demand_state.md) and the
+[counterfactual defaults](validation/posterior_policy_default_20261108.md).
+Specification-14 fits retain their frozen kernels. Evidence for the new
+model requires new inference. The [replication guide](replication.md)
+distinguishes the paper's lockfile from fit provenance.
 
-The completed [PNB residual and variance experiments](validation/share_residual_experiment_record_20261109.md)
-are recorded for comparison; none selects an unfinished runner. Inverse
-institution-assets variance substantially improved snapshot baseline shares;
-hierarchical year effects improved historical temporal fit. These corrections
-already enter the pilots' conditional quality recovery and both equilibria.
-Production adoption remains separate, including revision of the recorded
-hierarchy prior's heavy tail.
+| Question | Source or evidence |
+| --- | --- |
+| How well did specified policies recover simulated outcomes? | [Six-fit December replay](validation/merger_recovery_20261215.md) and [measurement-prior sensitivity](validation/measurement_prior_sensitivity_20261215.md). These use posterior demand states. The paper conditions on observed shares. |
+| Which rate domains and role paths are supported? | [Signed-rate tests](../tests/testthat/test-real-rate-simulation.R), [solver comparisons](validation/signed_rate_solvers_20261122.md) and [path tests](../tests/testthat/test-stackelberg-r-contract.R). Posterior summaries compare the terminal step. |
+| How are exact panel calculations checked? | [Target tests](../tests/testthat/test-relative-panel-targets.R), [bridge score tests](../tests/testthat/test-bridge-score-reuse.R) and [native validation](validation/relative_panel_validation_20261122.md). Set `RUN_RELATIVE_PANEL_STAN=true` for `relative-panel-targets` or `RUN_BALANCED_PANEL_STAN=true` for `balanced-panel`. Neither requires HMC. |
+| What has been validated for specification 15? | [Integration evidence](validation/residual_model_integration_results.md) covers six bounded fits and 2,200 policies. These checks do not establish broad recovery or paper model probabilities. |
+| Which PNB experiments are exploratory? | [Variance pilots](validation/share_residual_experiment_record_20261109.md), [measurement prior](validation/pnb_measurement_prior_diagnostic_20261109.md), [anchored price scaling](validation/anchored_price_standardization.md) and [earlier scripts](validation/exploratory). |
 
-The [bounded measurement-prior diagnostic](validation/pnb_measurement_prior_diagnostic_20261109.md)
-completed both new Bertrand snapshot/history fits with a prior on the previously
-fixed measurement SD. Both had zero divergences/depth hits and adequate bounded
-mixing; large-bank mean errors were at most .30/.59 percentage points, with
-little margin change. All 200 new policies and all 800 comparison states were
-valid. Snapshot precision remains prior-like; history shifts toward .079 but
-the variance split remains prior-dependent. No production defaults, model
-probabilities or manuscript estimates were changed. See the report for source
-seals, independent checks, the reporting-only correction and replay commands.
+For historical replication, the November 8 total/fraction extraction closeout
+used uncommitted downstream changes. Its Git SHA alone cannot reproduce the
+build. See the mergerBayes execution ledger and the `posterior-quality` and
+`selective-extraction` checks for the economic quality-scale distinction.
 
 The [public installation and supplied-state quick start](../README.md#installation)
 separates package installation from optional estimation toolchains. Saved-fit
@@ -146,40 +54,22 @@ do not retroactively change saved fits or establish universal HMC improvement.
 | --- | --- | --- |
 | Relative-share likelihood, reconstruction and evidence | [mathematical contract](relative_share_likelihood.md), [executed results](validation/relative_share_implementation/README.md), [native target runner](validation/relative_share_target_checks.R), [paired sampling runner](validation/relative_share_backend_validation.R) | `relative-share` |
 | Absolute-share Logit and CES utility normalization | [normalization contract](single_market_utility_normalization.md), [correction results](validation/single_market_intercept_results.md), [fresh native checks](validation/single_market_intercept_validation_results.md) | `single-market-intercept|market-intercept|s0-pooling|conditional-k` |
-| Estimation, controls, priors | [estimation](../R/estimate.R), [priors](../R/priors.R) | `stan-control-policy`, `hierarchical-sd-priors`, `market-intercept-sd-prior`, or `residual-sd-prior` |
+| Estimation, controls, priors | [estimation](../R/estimate.R), [backend and controls](../R/estimation_backend.R), [priors](../R/priors.R) | `stan-control-policy`, `hierarchical-sd-priors`, `market-intercept-sd-prior`, or `residual-sd-prior` |
 | Sampler backends and paired validation | [backend adapters](../R/sampler_backend.R), [closeout summary](validation/nutpie_closeout_summary.md), [closeout protocol](validation/nutpie_closeout_protocol.md), [original paired results](validation/nutpie_backend_results.md), [evidence contract](validation/nutpie_evidence_design.md) | `sampler-backend|nutpie|backend-policy-equivalence|evidence-availability` |
 | Quality/intercept reconstruction | [quality](../R/posterior_quality.R), [collapse contract](market_intercept_collapse_plan.md) | `posterior-quality|market-intercept-collapse` |
-| Evidence and exact-k comparison | [comparison](../R/bma.R), [model universe](../R/model_universe.R), [conditional k](../R/conditional_k.R) | `bma|model-universe|restriction-comparison|conditional-k` |
+| Evidence and exact-k comparison | [comparison](../R/bma.R), [source checks](../R/evidence_contract.R), [bridge restoration](../R/bridge_context.R), [model universe](../R/model_universe.R), [conditional k](../R/conditional_k.R) | `bma|model-universe|restriction-comparison|conditional-k` |
 | Policy states and counterfactuals | [draw plans](../R/posterior_draw_contract.R), [usage](statistical_toolkit_usage.md), [tariff contract](tariff_posterior_reuse_plan.md) | `simulation-pipeline|posterior-policy-models|latent-quality-simulation|simulate-dispatch` |
 | Conduct and cross-package models | [conduct](../R/conduct.R), [Stackelberg map](stackelberg_implementation_map.md) | `conduct|stackelberg-r-contract` |
 
 `antitrust` owns common structural/counterfactual machinery; `coordination` owns
 fringe/Stackelberg models. Read [DESCRIPTION](../DESCRIPTION) for dependency
 minima and [CI](../.github/workflows/qa.yml) for dependency selection and the
-canonical R version. Current minima are `antitrust >= 1.0.1`,
-`coordination >= 0.1.1`, and `cmdstanr >= 0.9.0`; optional policy integration
-uses `trade >= 0.9.1`. R-universe builds resolve CmdStanR from the Stan
-repository listed in `Additional_repositories`. Ordinary development CI resolves antitrust/trade `master`
-and coordination `main`, records their SHAs, and pins CmdStanR. Release runs
-use the full dependency SHAs described below. Historical executed reports
-retain their earlier compatible stacks. The ordinary tier explicitly excludes Nutpie/BridgeStan;
-the opt-in CmdStan tier installs its frozen toolchain before testing. Hosted
-ordinary CI passed at baseline `55c6fdc` after its parser prerequisite guard
-fix ([executed run](https://github.com/luciu5/antitrustBayes/actions/runs/39570316189)).
-The current correction has separate local source/package/native checks; its
-hosted run follows publication. A clean native Nutpie CI route remains future
-work. See [CI readiness](validation/nutpie_ci_readiness.md).
-Check installed versions and library paths before interpreting integration skips
-or failures. The inspected default user library lacked the compatible stack;
-choose an existing compatible library explicitly rather than reinstalling blindly.
-An installed version alone does not verify its source revision.
-Automatic `release/**` push and pull-request CI reads exact structural-package
-SHAs from [`ci/release-dependencies.json`](../ci/release-dependencies.json);
-manual release certification still requires and checks all three full-SHA
-workflow inputs. Other development branches retain their existing bootstrap
-refs. Release-pin CI also executes both embedded dependency metadata verifiers
-against their selected source checkouts and installed packages; see the
-[regression route](../ci/README.md#structural-dependency-metadata-regression).
+canonical R version. The [shared setup for both QA jobs](../ci/setup-stack/action.yml)
+uses the ioverse verifier for checkout and installed versions. The
+[release regression](../ci/README.md#structural-dependency-metadata-regression)
+also checks linked package pins from the [release manifest](../ci/release-dependencies.json)
+or manual certification inputs. The ordinary tier excludes Nutpie and BridgeStan.
+See [native CI readiness](validation/nutpie_ci_readiness.md) for remaining work.
 
 ## Verification commands
 
@@ -198,8 +88,8 @@ ANTITRUSTBAYES_RUN_STAN_TESTS=false Rscript --vanilla -e 'testthat::test_local(f
 ANTITRUSTBAYES_RUN_STAN_TESTS=false Rscript --vanilla -e 'testthat::test_local(reporter="summary")'
 ```
 
-Record integration skips and the resolved dependency versions; the current
-minimum is `coordination >= 0.1.1`. Routine checks can parse Stan
+Record integration skips and the resolved dependency versions; read minimum
+versions from [DESCRIPTION](../DESCRIPTION). Routine checks can parse Stan
 when CmdStan exists. Sampling is separately opt-in; short chains are smoke tests.
 See the [test audit](test_suite_audit.md) for tier definitions and dated evidence.
 Extended deterministic enterprise-fixture checks must also use current source:
