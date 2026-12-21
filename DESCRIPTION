@@ -65,6 +65,7 @@ Collate:
     'share_basis.R'
     'relative_shares.R'
     'helpers.R'
+    'stan_data.R'
     'latent_quality_simulation.R'
     'methods.R'
     'model_universe.R'
