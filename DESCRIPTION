@@ -1,5 +1,5 @@
 Package: antitrustBayes
-Title: Bayesian Counterfactual Simulation for Antitrust Analysis
+Title: Bayesian Counterfactual Analysis under Demand and Conduct Uncertainty
 Version: 0.3.0.9004
 Author: Charles Taragin
 Maintainer: Charles Taragin <ctaragin+antitrustr@gmail.com>
@@ -8,13 +8,13 @@ Authors@R: c(
            email = "ctaragin+antitrustr@gmail.com",
            role = c("aut", "cre"))
     )
-Description: Bayesian estimation of differentiated products demand and supply
-    models using 'Stan' via 'CmdStanR' or the optional 'nutpieR' backend,
-    with counterfactual simulation via the
-    'antitrust' package. Provides posterior distributions of price effects,
-    consumer welfare changes, and other competition metrics. Supports Bayesian model
-    averaging and comparison across supply models using bridge sampling,
-    WAIC, and LOO-CV.
+Description: Estimate demand and firm conduct in differentiated product
+    markets and simulate merger counterfactuals using 'antitrust' and
+    'coordination'. Quantify uncertainty in price and welfare effects within
+    and across models of competition. Fit models in 'Stan' via 'CmdStanR' or
+    the optional 'nutpieR' backend. Compare models using bridge sampling,
+    WAIC, or leave-one-out cross-validation and combine predictions using
+    Bayesian model averaging.
 License: CC0
 License_is_FOSS: yes
 Encoding: UTF-8

@@ -4,12 +4,12 @@
 \name{antitrustBayes-package}
 \alias{antitrustBayes-package}
 \alias{antitrustBayes}
-\title{Bayesian Counterfactual Simulation for Antitrust Analysis}
+\title{Bayesian Counterfactual Analysis under Demand and Conduct Uncertainty}
 \description{
-Bayesian estimation of differentiated products demand and supply
-models using Stan, with counterfactual simulation via the \pkg{antitrust}
-package. Provides posterior distributions of price effects,
-consumer welfare changes, and other competition metrics.
+Estimate demand and compare models of firm conduct. Simulate the same
+merger across posterior draws to quantify uncertainty in price and welfare
+effects. Compare predictions across models or average them using posterior
+model probabilities.
 }
 \details{
 The package accompanies Charles Taragin,

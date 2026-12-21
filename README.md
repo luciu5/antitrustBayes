@@ -1,16 +1,15 @@
 # antitrustBayes
 
-How much do you need to know about competition to predict a merger's effects?
-In the bank example below, a merger lowers the market deposit-rate index
-by **16.03% under Bertrand competition** and **0% under monopolistic
-competition**. The observations are the same. The difference is what each
-bank believes it can gain by winning deposits from its future partner.
+How much does a merger prediction depend on what we assume about demand
+and competition? In the bank example below, the same observations imply a
+**16.03% decline in the deposit-rate index under Bertrand competition**
+and **no change under monopolistic competition**.
 
 `antitrustBayes` estimates demand and conduct from prices, quantities and
 margins. It uses [antitrust](https://github.com/luciu5/antitrust) and
-[coordination](https://github.com/luciu5/coordination) to simulate policies
-under competing models, then averages their predictions using posterior model
-probabilities.
+[coordination](https://github.com/luciu5/coordination) to simulate merger
+counterfactuals under competing models. Compare the distributions of price
+and welfare effects or average predictions using posterior model probabilities.
 
 This package accompanies Charles Taragin,
 [*Conduct Learning, Limited Evidence, and the Effects of Mergers and Tariffs*](https://github.com/luciu5/mergerBayes/blob/main/doc/mergerbayes.pdf).
