@@ -96,6 +96,16 @@ deposits and the same operating markdowns. The paper estimates demand
 and averages across conduct models. Its estimates appear in the
 [posterior workflow](vignettes/posterior-workflow.Rmd).
 
+### Matching a fixed Logit model in antitrust
+
+For an output market, write `a` for the positive price sensitivity supplied
+to `bayes_params()`. In `antitrust::specify()` use `alpha = -a` and
+`meanval = log(shares / s0) + a * (prices - priceOutside)`, where
+`shares = (1 - s0) * quantities / sum(quantities)` and `s0 > 0`. Pass the
+same outside price and inside quantity to both models. Check that
+`calcShares()` reproduces the baseline shares before comparing predictions.
+Matching prices alone can hide a difference in the outside share.
+
 ## Guides
 
 Read the guides in order or start with the question you have. All four
