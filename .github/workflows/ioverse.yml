@@ -31,4 +31,5 @@ jobs:
   fast:
     uses: oligopod/ioverse/.github/workflows/fast.yml@main
     with:
-      extras: trade@>=0.9.1, any::withr, any::ggplot2
+      # Exercise the optional trade API from its maintained branch.
+      extras: github::luciu5/trade@master, any::withr, any::ggplot2
