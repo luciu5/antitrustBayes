@@ -35,9 +35,14 @@ The `pnb` data describe 39 banks in 1960. Banks pay for deposits, so
 deposit rates are **input prices**. Lower rates hurt depositors.
 `prices` are interest rates in percent and `quantities` are deposits in
 millions of dollars. The `insideSize` attribute gives the total in dollars.
-Each margin is a positive markdown, the difference
-between the bank's value of funds and the rate it pays, divided by that rate.
-This ratio can exceed one. The `ownerPre` column identifies each product's owner.
+Each margin is a positive markdown: the bank's value of funds less the rate
+it pays, divided by that rate. This ratio can exceed one.
+
+The [paper application](information-sets.html) estimates price sensitivity and
+the outside share from bank records and compares conduct models. Here we
+supply both parameters. `ownerPre` identifies each product's original owner.
+The merger changes ownership alone: both deposit products remain available,
+and the banks receive no cost savings.
 
 ```{r market}
 library(antitrustBayes)
@@ -50,13 +55,6 @@ market <- bayes_market(
 owner_post <- pnb$ownerPost
 merger <- antitrust::counterfactual(ownership = owner_post)
 ```
-
-The [paper application](information-sets.html) uses the same annual rates,
-total deposits and operating markdowns. This example supplies the slope
-and outside share. The paper estimates them and compares conduct models.
-
-The merger changes ownership alone. Both deposit products remain available
-and the banks receive no efficiency gains.
 
 ## Solve for rates under Bertrand competition
 
@@ -143,14 +141,15 @@ codes <- c(Bertrand = 1L, Monopolistic = 2L, Cournot = 3L)
 round(t(vapply(codes, compare, numeric(2))), 3)
 ```
 
-Under monopolistic competition a common owner still treats each product's
-incentives separately. Positive markdowns can coexist with a zero merger
-effect. Under Cournot the small outside share and supplied sensitivity imply
-a negative rate for at least one bank. The input Logit solver allows signed
-rates. If the institution requires positive rates, use
-`simulate(..., price_domain = "positive")` and inspect `simulation_diagnostics(result)$draws` for
-that run. A small change in the market index can conceal a consequential
-prediction about an individual bank.
+Under monopolistic competition a common owner sets each product's rate
+independently, so positive markdowns can coexist with a zero merger effect.
+Under Cournot, the small outside share and supplied sensitivity imply a
+negative rate for at least one bank. The citywide index can mask that
+product-level prediction.
+
+The input Logit solver allows signed rates. If the institution requires
+positive rates, use `simulate(..., price_domain = "positive")` and inspect
+`simulation_diagnostics(result)$draws` for that run.
 
 These are conditional forecasts for an illustrative market. What can the
 observed rates, deposit balances and margins tell us about which conduct

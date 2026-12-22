@@ -153,14 +153,14 @@ margins hard to distinguish from those in a simultaneous game. The
 these games. A second-score auction describes competition for contracts.
 The paper excludes it from the banking application, leaving seven candidates.
 
-The [posterior workflow](posterior-workflow.html) shows how to weight these
-explanations and average their predictions. The
-[information comparison](information-sets.html) asks how much the forecast
-changes as an investigator learns more.
-
 ## Connecting the example to estimation
 
-**Logit.** With quality $b_j$ and a common inside intercept $\mu$, the
+To take these schedules to the data, choose a demand model and decide how the
+fitted residuals enter the policy baseline.
+
+### Logit demand and relative shares
+
+With quality $b_j$ and a common inside intercept $\mu$, the
 outside option has utility zero and output demand is
 
 $$
@@ -174,7 +174,9 @@ uses contrasts of log conditional inside quantity shares. A common level
 drops out, so the outside share can depend heavily on its prior. The fitted
 outside share determines a market-period intercept at the reference prices.
 
-**CES.** For output demand, revenue shares $r_j$ are proportional to
+### CES demand and revenue shares
+
+For output demand, revenue shares $r_j$ are proportional to
 $a_jp_j^{1-\gamma}$, with positive weights $a_j$ and elasticity $\gamma>1$.
 Divide by prices and renormalize to get quantity shares. If $p_0$ is the
 outside price and $\bar p_I$ the inside quantity-weighted price, then
@@ -183,7 +185,9 @@ $r_0$ with `conduct_schedule(..., demand_model = "ces")`. It returns an
 inverse proportional margin here. Matching a Logit slope at one price with
 `wtp_convert()` gives a local comparison only.
 
-**Residuals and policy.** The paper uses combined residuals and conditions
+### Residuals and policy baselines
+
+The paper uses combined residuals and conditions
 policy calculations on observed shares. For new relative Gaussian fits,
 the package default separates persistent quality, period demand shocks
 and independent measurement error. The default policy simulation retains
@@ -194,3 +198,7 @@ error sensitive to priors. See `?bayes_est` and `?posterior_policy_draws`.
 The package also supports bargaining when the institution warrants it.
 The [technical reference](https://github.com/luciu5/antitrustBayes/blob/main/doc/estimation_reference.md)
 gives margin formulas, prior and sampler choices, and saved-fit conventions.
+
+The [posterior workflow](posterior-workflow.html) shows how to weight competing
+games and average their merger predictions. The [information comparison](information-sets.html)
+asks how those forecasts change as more records become available.

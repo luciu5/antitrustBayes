@@ -59,11 +59,11 @@ owner_post <- banks$ownerPost
 merger <- antitrust::counterfactual(ownership = owner_post)
 ```
 
-Hold the likelihood and continuous priors fixed across games. Give Bertrand
-one ninth of the prior probability, for reasons explained below. The paper's
-saved fits use specification 14. These calls illustrate its economic choices
-under the current API. Exact replication uses the paper's original software,
-configuration and draw plans.
+Hold the likelihood and continuous priors fixed across games. Bertrand gets
+one ninth of the model prior because the three price-setting games split the
+class's one-third share equally. These calls implement specification 14's
+economic choices in the current API. Exact replication uses the paper's
+original software, configuration and draw plans.
 
 ```{r estimate, eval=FALSE}
 estimate <- function(game, structure = "simultaneous", prior = 1/9) {
@@ -137,12 +137,11 @@ changes in the citywide index. A 16% reduction from a 1% annual rate would
 bring it to 0.84%. The real-rate domain keeps finite negative equilibrium
 rates in eligible games.
 
-Inspect `simulation_diagnostics(bertrand)$draws` to locate missing draws.
-Compare failures by game and original posterior row before averaging.
-Retained mass measures how much of the requested draw weight produced a
-solution. A result may still fail an equilibrium check or have an undefined
-price index. Do not transfer the probability of a failed model to the
-remaining models.
+Before averaging, inspect `simulation_diagnostics()` for each game and use its
+`draws` table to trace failures to the original posterior rows. Retained mass
+is the fraction of requested draw weight with a stored solution. A stored
+solution can still fail an equilibrium check or have an undefined price index.
+Keep each game's probability intact when investigating failures.
 
 ## How plausible are competing games?
 
