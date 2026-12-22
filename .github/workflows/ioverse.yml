@@ -31,4 +31,4 @@ jobs:
   fast:
     uses: oligopod/ioverse/.github/workflows/fast.yml@main
     with:
-      extras: any::trade, any::withr, any::ggplot2
+      extras: trade@>=0.9.1, any::withr, any::ggplot2
