@@ -44,18 +44,12 @@ given. Prices, deposits and margins help infer how readily depositors
 switch banks. The [conduct guide](supply-and-demand.html) explains why
 different games can imply different demand estimates from the same records.
 
-**Use the paper's settings explicitly.** Both the paper and the current
-package use relative shares. The paper fits a combined share residual
-and conditions the simulated baseline on observed shares. New Gaussian
-fits default to separate demand shocks and measurement error
-(`"demand_shock"`), then carry recovered demand into a solved baseline
-(`"latent_quality"`). Changing the residual model requires refitting and
-recomputing evidence. Changing only the baseline can reuse the fit.
-
-The [replication guide](https://github.com/luciu5/antitrustBayes/blob/main/doc/replication.md) records the project lockfile and reporting configuration.
 The [starter example](pnb-merger.html) and this workflow use the same
 39 banks, annual deposit rates and operating markdowns. Load the snapshot
-directly from antitrust. The estimation steps below require CmdStan.
+directly from `antitrust`. To match the paper's specification 14 rather
+than current package defaults, pass `share_residual_model = "combined"`
+and `demand_anchoring = "observed"` explicitly (see the specification note
+at the end of this guide). The estimation steps below require CmdStan.
 
 ```{r paper-snapshot}
 library(antitrustBayes)
@@ -143,28 +137,12 @@ changes in the citywide index. A 16% reduction from a 1% annual rate would
 bring it to 0.84%. The real-rate domain keeps finite negative equilibrium
 rates in eligible games.
 
-An unnamed `ownerPost` vector assigns firms in product order. To change only
-the acquired products, name each new firm ID with a unique product label.
-The following call gives the same merger even if the updates are reordered.
-
-```{r partial-ownership, eval=FALSE}
-acquired <- which(banks$ownerPre != owner_post)
-updates <- setNames(as.character(owner_post[acquired]), banks$bank[acquired])
-partial_merger <- simulate(fit, ownerPost = updates, labels = banks$bank,
-                           draw_plan = plan, mc.cores = 1L,
-                           demand_anchoring = "observed", price_domain = "real")
-```
-
-A named vector applies to every selected market-year. Use a list keyed by
-simulation unit for different updates. Missing, duplicate or unknown labels
-are errors. If several products share a firm ID, supply unique product labels.
-
 Inspect `simulation_diagnostics(bertrand)$draws` to locate missing draws.
-Compare failures by
-game and original posterior row before averaging. Retained mass measures
-how much of the requested draw weight produced a solution. A result may
-still fail an equilibrium check or have an undefined price index. Do not
-transfer the probability of a failed model to the remaining models.
+Compare failures by game and original posterior row before averaging.
+Retained mass measures how much of the requested draw weight produced a
+solution. A result may still fail an equilibrium check or have an undefined
+price index. Do not transfer the probability of a failed model to the
+remaining models.
 
 ## How plausible are competing games?
 
@@ -210,14 +188,6 @@ knitr::kable(data.frame(
 
 ## Average the distributions
 
-A pooled simulation can report 100% success even when its inputs lost
-draws. For example, if two equally probable models retain one third and
-all of their draws respectively across all common markets, the original
-eligible mass is two thirds. For a `bayes_avg()` result called `pooled`,
-inspect `simulation_diagnostics(pooled)$sources` and
-`simulation_diagnostics(pooled)$source_retained_mass`. The latter measures
-attrition before resampling. It does not change either model's probability.
-
 Bayesian model averaging combines the conditional distributions of the
 merger effect using the evidence for each game. For data \(D\) and games
 \(m\),
@@ -244,9 +214,17 @@ avg <- bayes_avg(sims[names(w)], weights = w, n_draws = 4000L)
 quantile(effects(avg), c(.025, .5, .975))
 ```
 
-`bayes_avg()` resamples draws to approximate the mixture. Its quantiles can
-vary with the resampling seed. The figure uses the paper's saved posterior
-means and quantiles based on 200 valid policy draws per game.
+`bayes_avg()` resamples draws to approximate the mixture, so its quantiles
+can vary slightly with the resampling seed. Before reporting a pooled
+distribution, check `simulation_diagnostics(avg)$sources` and
+`simulation_diagnostics(avg)$source_retained_mass`: a pooled object can
+report 100% draw success even when an input game lost draws before
+resampling (for example, if two equally probable games retain one third
+and all of their draws respectively, original eligible mass is two thirds).
+Attrition does not change either game's posterior probability.
+
+The figure below uses the paper's saved posterior means and quantiles based
+on 200 valid policy draws per game.
 
 ```{r posterior-intervals, echo=FALSE, fig.width=7, fig.height=3.9, fig.alt="Means and central 95 percent intervals for seven merger forecasts and their model average. Independence puts all mass at zero. The average spans minus 25.38 percent to zero."}
 par(mar = c(3.7, 10.7, .6, 1), mgp = c(2, .55, 0), tcl = -.25, las = 1)
@@ -271,6 +249,35 @@ of no change at all.
 
 [How much does additional information matter?](information-sets.html)
 asks whether a longer history or evidence from other markets settles this
-disagreement. The [saved estimates](https://github.com/luciu5/mergerBayes/tree/ca3820039e63121473316b6f3a4e53a4d5263657/results/banking/banking_operating_v3_relative_spec14_20261030)
+disagreement.
+
+## Practical notes: specification defaults and partial ownership
+
+**Paper settings vs. current package defaults.** Both the paper and the
+current package use relative shares, but they differ in two defaults. The
+paper fits a combined share residual (`share_residual_model = "combined"`)
+and conditions the simulated baseline on observed shares
+(`demand_anchoring = "observed"`). New Gaussian fits default to separate
+demand shocks and measurement error (`"demand_shock"`), carrying recovered
+demand into a solved baseline (`"latent_quality"`). Changing the residual
+model requires refitting and recomputing evidence; changing only the
+baseline can reuse a compatible fit. The
+[replication guide](https://github.com/luciu5/antitrustBayes/blob/main/doc/replication.md)
+records the project lockfile and reporting configuration.
+
+**Partial ownership updates.** An unnamed `ownerPost` vector assigns firms
+in product order. To update only acquired products, pass a named vector
+keyed by unique product labels (or a list keyed by simulation unit for
+unit-specific updates); missing, duplicate, or unknown labels raise an error.
+
+```{r partial-ownership, eval=FALSE}
+acquired <- which(banks$ownerPre != owner_post)
+updates <- setNames(as.character(owner_post[acquired]), banks$bank[acquired])
+partial_merger <- simulate(fit, ownerPost = updates, labels = banks$bank,
+                           draw_plan = plan, mc.cores = 1L,
+                           demand_anchoring = "observed", price_domain = "real")
+```
+
+The [saved estimates](https://github.com/luciu5/mergerBayes/tree/ca3820039e63121473316b6f3a4e53a4d5263657/results/banking/banking_operating_v3_relative_spec14_20261030)
 and [exhibit extraction script](https://github.com/luciu5/antitrustBayes/blob/main/doc/validation/merger_companion_exhibits.R)
 document the numbers used in both guides.
