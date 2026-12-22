@@ -13,8 +13,7 @@ runs:
 
     # Explicit dependencies keep nutpieR/bridgestan out of the default tier.
     # This explicit list contains third-party packages only. Structural
-    # packages are installed below from verified checkouts so coordination's
-    # Remotes field cannot replace the selected exact pins.
+    # packages are installed below from verified checkouts.
     - name: Install ordinary dependencies
       uses: r-lib/actions/setup-r-dependencies@v2
       with:
@@ -22,6 +21,7 @@ runs:
         install-pandoc: false
         dependencies: 'c("Depends", "Imports", "LinkingTo")'
         packages: |
+          any::jsonlite
           any::BB
           any::numDeriv
           any::nleqslv

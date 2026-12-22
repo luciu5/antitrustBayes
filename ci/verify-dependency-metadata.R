@@ -25,8 +25,12 @@ if (identical(args[[3L]], "true")) {
       stopifnot(identical(pin, antitrust_sha))
       character()
     },
-    trade = c(paste0("luciu5/antitrust@", antitrust_sha),
-              paste0("luciu5/coordination@", coordination_sha)),
+    trade = {
+      pins <- jsonlite::read_json(file.path(args[[1L]], "ci", "release-dependencies.json"))
+      stopifnot(identical(pins$antitrust, antitrust_sha),
+                identical(pins$coordination, coordination_sha))
+      character()
+    },
     stop("Unexpected structural dependency: ", args[[2L]])
   )
   source_remotes <- normalize_remotes(source_dcf)

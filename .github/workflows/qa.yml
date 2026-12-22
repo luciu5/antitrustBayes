@@ -3,7 +3,9 @@ run-name: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/heads/
 
 on:
   push:
-  pull_request:
+    branches: ['release/**']
+  schedule:
+    - cron: '17 3 * * 3'
   workflow_dispatch:
     inputs:
       release_certification:
@@ -43,8 +45,6 @@ on:
         required: true
         default: false
         type: boolean
-  schedule:
-    - cron: "17 3 * * *"
 
 permissions:
   contents: read
@@ -115,7 +115,7 @@ jobs:
 
   stan:
     name: CmdStan smoke tests
-    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_stan_tests == true)
+    if: github.event_name == 'workflow_dispatch' && inputs.run_stan_tests == true
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:

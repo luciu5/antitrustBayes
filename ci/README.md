@@ -22,7 +22,7 @@ The pinned ioverse action checks revisions, installed versions and dependency
 minima from DESCRIPTION. Release runs also invoke the [metadata verifier](verify-dependency-metadata.R)
 against each selected source and installed package. It covers the `antitrust` source and
 installed metadata with no `Remotes` field, the coordination release file
-(`.github/antitrust-release-sha`), the trade `Remotes` pins, and source/installed version mismatches. To run
+(`.github/antitrust-release-sha`), the trade release JSON pins, and source/installed version mismatches. To run
 the same check locally, select a library containing the installed package set
 and pass the three source directories followed by the selected full SHAs:
 

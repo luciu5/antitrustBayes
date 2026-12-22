@@ -91,7 +91,7 @@ for (package in packages) {
   expect_success(result, paste("verifier accepts selected", package, "source/install metadata"))
 }
 
-# Verify the coordination release file and the trade Remotes field.
+# Verify the coordination release file and the trade release manifest.
 result <- run_workflow_verifier(
   source_dirs[["coordination"]], "coordination", TRUE,
   anti_sha = wrong_sha(antitrust_sha)
