@@ -110,3 +110,24 @@ test_that("the documented estimation call reaches the backend before compilation
   expect_error(eval(parse(text = lines[start:end])),
     "README stopped before compilation")
 })
+
+test_that("a replacement has no baseline price in posterior merger reports", {
+  m <- bayes_market(prices = c(1.1, 1.2, 1.3), quantities = c(40, 30, 20),
+    margins = c(.5, .4, .3), group = letters[1:3], outside_price = 1,
+    market_side = "output", insideSize = 90, labels = c("one", "two", "three"))
+  fit <- bayes_specify(bayes_params(alpha = 6, s0 = .2, supply_model = 1L), m)
+  x <- simulate(fit, antitrust::counterfactual(ownership = c(two = "a"), combine = TRUE),
+                mc.cores = 1L)
+  expect_equal(as.numeric(x@price_pre[[1]]), c(m$prices, NA))
+  expect_equal(as.numeric(x@shares_pre[[1]])[4], 0)
+  expect_true(is.na(calcPriceDelta(x, market = FALSE)[1, 4]))
+  expect_true(is.finite(x@price_post[[1]][1, 4]))
+  expect_equal(dim(elast(x, TRUE)$mean), c(3L, 3L))
+  expect_equal(dim(elast(x, FALSE)$mean), c(2L, 2L))
+  capture.output(s <- suppressWarnings(summary(x, market = FALSE, levels = TRUE,
+                                                shares = FALSE, revenue = FALSE)))
+  expect_equal(s$mean["one + two", "quantityPre"], 0)
+  expect_equal(s$mean["one", "quantityPost"], 0)
+  expect_true(is.na(s$mean["one + two", "pricePre"]))
+  expect_equal(s$mean["one + two", "outputDelta"], s$mean["one + two", "quantityPost"])
+})
