@@ -122,12 +122,24 @@
   }
 }
 
+.lineup_baseline <- function(model) {
+  base <- attr(model, "equilibrium_baseline", exact = TRUE)
+  if (!is.null(base) && !identical(base@labels, model@labels)) base
+}
+
 .result_values <- function(result, fallback_labels) {
   model <- .terminal_model(result)
   price_pre <- as.numeric(model@pricePre)
   price_post <- as.numeric(model@pricePost)
   shares_pre <- as.numeric(antitrust::calcShares(model, preMerger = TRUE))
   shares_post <- as.numeric(antitrust::calcShares(model, preMerger = FALSE))
+  baseline <- .lineup_baseline(model)
+  if (!is.null(baseline)) {
+    idx <- match(model@labels, baseline@labels)
+    price_pre <- as.numeric(baseline@pricePre[idx])
+    shares_pre <- as.numeric(antitrust::calcShares(baseline, TRUE)[idx])
+    shares_pre[is.na(idx)] <- 0
+  }
   k <- length(price_post)
   lengths <- c(length(price_pre), length(shares_pre), length(shares_post))
   if (!k || any(lengths != k)) {

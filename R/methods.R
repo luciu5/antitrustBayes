@@ -239,7 +239,12 @@ setMethod(
   "elast", "BayesSim",
   function(object, preMerger = TRUE, market = NULL, posterior = FALSE) {
     if (is.null(market)) market <- object@market_ids[1]
-    fn <- function(sim) elast(sim, preMerger = preMerger)
+    fn <- function(sim) {
+      base <- .lineup_baseline(sim)
+      mat <- elast(if (preMerger && !is.null(base)) base else sim, preMerger = preMerger)
+      if (!preMerger && !is.null(base)) mat <- mat[sim@subset, sim@subset, drop = FALSE]
+      mat
+    }
     draws <- .apply_to_sims(object, fn, market = market)
 
     out <- lapply(draws, function(dl) {
@@ -276,10 +281,13 @@ setMethod(
            market = NULL, posterior = FALSE) {
     if (is.null(market)) market <- object@market_ids[1]
     fn <- function(sim) {
-      diversion(sim,
+      base <- .lineup_baseline(sim)
+      mat <- diversion(if (preMerger && !is.null(base)) base else sim,
         preMerger = preMerger,
         revenue = revenue
       )
+      if (!preMerger && !is.null(base)) mat <- mat[sim@subset, sim@subset, drop = FALSE]
+      mat
     }
     draws <- .apply_to_sims(object, fn, market = market)
 
@@ -370,7 +378,8 @@ setMethod(
            market = NULL, posterior = FALSE, ...) {
     if (is.null(market)) market <- object@market_ids[1]
     fn <- function(sim) {
-      HypoMonTest(sim,
+      base <- .lineup_baseline(sim)
+      HypoMonTest(if (is.null(base)) sim else base,
         prodIndex = prodIndex,
         ssnip = ssnip, ...
       )
@@ -489,7 +498,10 @@ setMethod(
           ),
           error = function(e) NULL
         )
-        if (!is.null(val) && length(val) == ncol(out)) out[d, ] <- val
+        if (!is.null(val) && length(val) == ncol(out)) {
+          val[!is.finite(price_pre_mat[d, ]) | !is.finite(price_post_mat[d, ])] <- NA_real_
+          out[d, ] <- val
+        }
       }
       return(out)
     }
@@ -600,7 +612,39 @@ setMethod("show", "BayesSim", function(object) {
 
 
 .bayes_sim_draw_summary <- function(model, market, levels, revenue, ...) {
-  invisible(capture.output(res <- summary(.terminal_model(model),
+  terminal <- .terminal_model(model)
+  base <- .lineup_baseline(terminal)
+  if (!is.null(base)) {
+    if (market) {
+      profit <- antitrust::compare(terminal, outcomes = "profit")
+      return(data.frame("Consumer Harm ($)" = antitrust::CV(terminal),
+                        "Producer Benefit ($)" = profit$delta, check.names = FALSE))
+    }
+    args <- list(...)
+    data_at <- function(x, pre) {
+      price <- if (pre) x@pricePre else x@pricePost
+      if (identical(args$shares, FALSE)) {
+        q <- antitrust::calcQuantities(x, pre)
+        if (revenue) q <- ifelse(q == 0, 0, price * q)
+      } else {
+        q <- 100 * antitrust::calcShares(x, pre, revenue = revenue)
+        if (isTRUE(args$insideOnly)) q <- 100 * q / sum(q, na.rm = TRUE)
+      }
+      if (!pre) q[!x@subset] <- 0
+      data.frame(price, q, row.names = x@labels)
+    }
+    idx <- match(terminal@labels, base@labels)
+    before <- data_at(base, TRUE)[idx, ]
+    before$q[is.na(idx)] <- 0
+    after <- data_at(terminal, FALSE)
+    delta <- function(x, y) if (levels) y - x else ifelse(x > 0, 100 * (y / x - 1), NA_real_)
+    ans <- data.frame(pricePre = before$price, pricePost = after$price,
+      priceDelta = delta(before$price, after$price), sharesPre = before$q,
+      sharesPost = after$q, outputDelta = delta(before$q, after$q), row.names = terminal@labels)
+    if (identical(args$shares, FALSE)) names(ans)[4:5] <- c("quantityPre", "quantityPost")
+    return(ans)
+  }
+  invisible(capture.output(res <- summary(terminal,
     market = market, levels = levels, revenue = revenue, digits = 10, ...)))
   res
 }
@@ -610,6 +654,9 @@ setMethod("show", "BayesSim", function(object) {
 #' Mirrors the \code{summary} method for \pkg{antitrust} \code{Bertrand}
 #' objects, but computes posterior means and standard deviations across
 #' all valid draws.
+#' When a merger creates a replacement offering, summaries align the two
+#' lineups by product label. Absent offerings have zero volume and no price.
+#' The market summary reports consumer harm and producer benefit.
 #'
 #' @param object A \code{BayesSim} object.
 #' @param market Logical. If \code{TRUE}, return market-level statistics

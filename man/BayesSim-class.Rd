@@ -54,6 +54,9 @@ from a \code{\linkS4class{BayesFit}} object.
 Mirrors the \code{summary} method for \pkg{antitrust} \code{Bertrand}
 objects, but computes posterior means and standard deviations across
 all valid draws.
+When a merger creates a replacement offering, summaries align the two
+lineups by product label. Absent offerings have zero volume and no price.
+The market summary reports consumer harm and producer benefit.
 }
 \section{Slots}{
 
