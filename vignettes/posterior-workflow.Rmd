@@ -1,5 +1,6 @@
 ---
 title: "Estimating merger effects under model uncertainty"
+bibliography: ../inst/REFERENCES.bib
 output:
   rmarkdown::html_vignette:
     toc: true
@@ -30,9 +31,7 @@ Much of the difference comes from a 40% posterior probability that
 banks act independently. Under that model a change in ownership alone
 leaves rates unchanged.
 
-These are forecasts for an unconsummated merger. They come from Charles
-Taragin's [*Conduct Learning, Limited Evidence, and the Effects of Mergers and
-Tariffs*](https://github.com/luciu5/mergerBayes/blob/ca3820039e63121473316b6f3a4e53a4d5263657/doc/mergerbayes.pdf),
+These are forecasts for an unconsummated merger. They come from @conduct,
 Tables 6 and 10. The guide reads the paper's saved estimates locally.
 **Building it runs no estimation or bridge sampling.** The optional code
 below uses the current package and needs [CmdStan and a C++ toolchain](https://github.com/luciu5/antitrustBayes#installation).
@@ -280,3 +279,5 @@ partial_merger <- simulate(fit, ownerPost = updates, labels = banks$bank,
 The [saved estimates](https://github.com/luciu5/mergerBayes/tree/ca3820039e63121473316b6f3a4e53a4d5263657/results/banking/banking_operating_v3_relative_spec14_20261030)
 and [exhibit extraction script](https://github.com/luciu5/antitrustBayes/blob/main/doc/validation/merger_companion_exhibits.R)
 document the numbers used in both guides.
+
+## References

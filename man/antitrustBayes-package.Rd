@@ -12,7 +12,7 @@ effects. Compare predictions across models or average them using posterior
 model probabilities.
 }
 \details{
-The package accompanies Charles Taragin,
+The package accompanies \insertCite{conduct;textual}{antitrustBayes},
 \href{https://github.com/luciu5/mergerBayes}{Conduct Learning, Limited
 Evidence, and the Effects of Mergers and Tariffs}. That repository
 provides the paper's inputs, replication scripts and results.
@@ -35,6 +35,9 @@ markets and periods become available.
 The guides build without sampling or evidence calculations. The
 \href{https://github.com/luciu5/antitrustBayes/blob/main/doc/estimation_reference.md}{technical reference}
 covers sampler choices, priors and saved-fit compatibility.
+}
+\references{
+\insertAllCited{}
 }
 \seealso{
 Useful links:

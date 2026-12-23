@@ -1,5 +1,6 @@
 ---
 title: "Learning about firm conduct"
+bibliography: ../inst/REFERENCES.bib
 output:
   rmarkdown::html_vignette:
     toc: true
@@ -135,7 +136,7 @@ cluster together, distinguishing the two games will move the forecast less
 than ruling out the model that predicts zero. The size of that gain depends
 on both the predicted effects and the probability assigned to each model.
 
-The [paper](https://github.com/luciu5/mergerBayes) considers eight games
+@conduct considers eight games
 in its synthetic experiment.
 
 | Conduct class | Models |
@@ -202,3 +203,5 @@ gives margin formulas, prior and sampler choices, and saved-fit conventions.
 The [posterior workflow](posterior-workflow.html) shows how to weight competing
 games and average their merger predictions. The [information comparison](information-sets.html)
 asks how those forecasts change as more records become available.
+
+## References

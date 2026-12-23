@@ -11,7 +11,7 @@ margins. It uses [antitrust](https://github.com/luciu5/antitrust) and
 counterfactuals under competing models. Compare the distributions of price
 and welfare effects or average predictions using posterior model probabilities.
 
-This package accompanies Charles Taragin,
+This package accompanies Taragin (n.d.),
 [*Conduct Learning, Limited Evidence, and the Effects of Mergers and Tariffs*](https://github.com/luciu5/mergerBayes/blob/main/doc/mergerbayes.pdf).
 See [mergerBayes](https://github.com/luciu5/mergerBayes) for the manuscript,
 data construction, replication code and results.

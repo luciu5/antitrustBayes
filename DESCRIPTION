@@ -22,7 +22,8 @@ Roxygen: list(markdown = TRUE)
 Depends:
     R (>= 4.1.0),
     methods
-Imports:
+RdMacros: Rdpack
+Imports: Rdpack,
     antitrust (>= 1.0.1.9001),
     cmdstanr (>= 0.9.0),
     coordination (>= 0.1.1.9001),

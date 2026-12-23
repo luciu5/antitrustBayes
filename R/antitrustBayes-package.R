@@ -5,7 +5,7 @@
 #' effects. Compare predictions across models or average them using posterior
 #' model probabilities.
 #'
-#' The package accompanies Charles Taragin,
+#' The package accompanies \insertCite{conduct;textual}{antitrustBayes},
 #' \href{https://github.com/luciu5/mergerBayes}{Conduct Learning, Limited
 #' Evidence, and the Effects of Mergers and Tariffs}. That repository
 #' provides the paper's inputs, replication scripts and results.
@@ -29,11 +29,13 @@
 #' \href{https://github.com/luciu5/antitrustBayes/blob/main/doc/estimation_reference.md}{technical reference}
 #' covers sampler choices, priors and saved-fit compatibility.
 #'
+#' @references \insertAllCited{}
 #' @name antitrustBayes-package
 #' @aliases antitrustBayes
 #' @keywords internal
 #'
 #' @import methods
+#' @importFrom Rdpack insert_ref
 #' @importFrom bridgesampling bridge_sampler
 #' @importFrom digest digest
 #' @importFrom loo loo waic loo_compare loo_model_weights relative_eff

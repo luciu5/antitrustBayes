@@ -1,5 +1,6 @@
 ---
 title: "How much does additional information matter?"
+bibliography: ../inst/REFERENCES.bib
 output:
   rmarkdown::html_vignette:
     toc: true
@@ -40,8 +41,7 @@ average predicts a **16.53% decline in the citywide deposit-rate index**
 relative to separate ownership. Adding the histories of four other
 markets reduces the predicted decline to **5.37%**.
 
-This guide follows Charles Taragin's [*Conduct Learning, Limited Evidence,
-and the Effects of Mergers and Tariffs*](https://github.com/luciu5/mergerBayes/blob/ca3820039e63121473316b6f3a4e53a4d5263657/doc/mergerbayes.pdf),
+This guide follows @conduct,
 Tables 6 and 7. The [posterior workflow](posterior-workflow.html) shows how
 to estimate one of these forecasts in R.
 
@@ -171,3 +171,5 @@ checks in [Supplement S.1.2](https://github.com/luciu5/mergerBayes/blob/ca382003
 The [replication archive](https://github.com/luciu5/mergerBayes/tree/ca3820039e63121473316b6f3a4e53a4d5263657/results/banking/banking_operating_v3_relative_spec14_20261030)
 contains the saved policy summaries and model probabilities behind
 both exhibits.
+
+## References
