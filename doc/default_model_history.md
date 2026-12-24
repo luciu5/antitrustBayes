@@ -1,5 +1,16 @@
 # Default-model history and promotion discipline
 
+## Specification 15 defaults
+
+For new Gaussian relative-share fits, `share_residual_model = "demand_shock"`
+separates demand shocks from measurement error. For simulations of estimated
+fits, `demand_anchoring = "latent_quality"` solves the baseline using posterior
+demand. To reproduce the paper's specification 14 settings use
+`share_residual_model = "combined"` and `demand_anchoring = "observed"`.
+Changing the residual model requires a new fit. Archived specification 14
+results describe the earlier likelihood and baseline. Absolute-share fits
+retain their original residual model.
+
 ## Relative-share likelihood (2026-10-22; validation completed 2026-10-23)
 
 Version `0.2.0.9009`, specification 14, introduces the approved default

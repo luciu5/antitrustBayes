@@ -52,6 +52,10 @@ reference:
   - simulate-BayesFit
   - simulation_diagnostics
   - "elast,BayesSim-method"
+  - "diversion,BayesSim-method"
+  - "CV,BayesSim-method"
+  - "HypoMonTest,BayesSim-method"
+  - "calcPriceDelta,BayesSim-method"
   - as_antitrust_fit
 - title: Estimate demand and conduct
   contents:

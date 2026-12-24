@@ -129,7 +129,7 @@ offers as fixed. Under Cournot, banks choose deposit quantities and account
 for the rates needed to attract those quantities.
 
 ```{r compare-conduct}
-compare <- function(code) {
+conduct_effect <- function(code) {
   parameters <- bayes_params(alpha = 1, s0 = .015, supply_model = code)
   sim <- simulate(bayes_specify(parameters, market), merger, mc.cores = 1L)
   change <- calcPriceDelta(sim, market = TRUE, index = "paasche")
@@ -138,7 +138,7 @@ compare <- function(code) {
     lowest_rate_percent = min(calcPrices(sim, FALSE)[[1]]))
 }
 codes <- c(Bertrand = 1L, Monopolistic = 2L, Cournot = 3L)
-round(t(vapply(codes, compare, numeric(2))), 3)
+round(t(vapply(codes, conduct_effect, numeric(2))), 3)
 ```
 
 Under monopolistic competition a common owner sets each product's rate
