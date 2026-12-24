@@ -233,7 +233,7 @@ setMethod("summary", "BayesLogit", function(object) {
 #'   If multiple markets: a named list of such results.
 #'
 #' @seealso \code{\link[antitrust]{elast}}
-#' @rdname BayesSim-methods
+#' @rdname elast-BayesSim
 #' @exportMethod elast
 setMethod(
   "elast", "BayesSim",
@@ -273,7 +273,7 @@ setMethod(
 #' @return Same structure as \code{elast}.
 #'
 #' @seealso \code{\link[antitrust]{diversion}}
-#' @rdname BayesSim-methods
+#' @rdname diversion-BayesSim
 #' @exportMethod diversion
 setMethod(
   "diversion", "BayesSim",
@@ -316,7 +316,7 @@ setMethod(
 #'   If multiple markets: a named list or data frame of such results.
 #'
 #' @seealso \code{\link[antitrust]{CV}}
-#' @rdname BayesSim-methods
+#' @rdname CV-BayesSim
 #' @exportMethod CV
 setMethod(
   "CV", "BayesSim",
@@ -370,7 +370,7 @@ setMethod(
 #'   If \code{posterior = TRUE}: a logical vector of per-draw results.
 #'
 #' @seealso \code{\link[antitrust]{HypoMonTest}}
-#' @rdname BayesSim-methods
+#' @rdname HypoMonTest-BayesSim
 #' @exportMethod HypoMonTest
 setMethod(
   "HypoMonTest", "BayesSim",
@@ -457,7 +457,7 @@ setMethod(
 #'   numeric matrix.
 #'
 #' @seealso \code{\link[antitrust]{calcPriceDelta}}
-#' @rdname BayesSim-methods
+#' @rdname calcPriceDelta-BayesSim
 #' @exportMethod calcPriceDelta
 setMethod(
   "calcPriceDelta", "BayesSim",

@@ -302,7 +302,7 @@ ignored `.scratch/single-market-intercept/paper-bertrand-m1t1-20261021-v2/`;
 the earlier failed preflight-only attempt is preserved separately. No
 mergerBayes production source, selected analysis, DGP, or scientific/sampler
 setting was changed. Hosted ordinary CI passed at `112c448`
-([run 39710993394](https://github.com/luciu5/antitrustBayes/actions/runs/39710993394)).
+([run 39710993394](https://github.com/oligopod/antitrustBayes/actions/runs/39710993394)).
 
 ## 2026-10-21 follow-up: PNB 1960 M1T1
 

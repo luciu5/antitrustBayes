@@ -51,6 +51,7 @@ jobs:
           sed -E \
             -e 's@\((https://github.com/oligopod/antitrustBayes/blob/main/)?vignettes/([[:alnum:]_-]+)\.Rmd\)@(articles/\2.html)@g' \
             -e 's@\(NEWS\.md\)@(news/index.html)@g' \
+            -e 's@\(DESCRIPTION\)@(https://github.com/oligopod/antitrustBayes/blob/main/DESCRIPTION)@g' \
             -e 's@\(doc/@(https://github.com/oligopod/antitrustBayes/blob/main/doc/@g' \
             README.md > index.md
       - run: Rscript -e 'pkgdown::build_site_github_pages(dest_dir = ".scratch/pkgdown")'

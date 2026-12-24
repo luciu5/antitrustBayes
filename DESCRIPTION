@@ -92,5 +92,4 @@ Collate:
 URL: https://oligopod.github.io/antitrustBayes/, https://github.com/oligopod/antitrustBayes
 BugReports: https://github.com/oligopod/antitrustBayes/issues
 SystemRequirements: CmdStan and a C++ toolchain (for CmdStanR estimation)
-Config/roxygen2/version: 8.0.0
 RoxygenNote: 7.3.2

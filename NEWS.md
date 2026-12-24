@@ -1,3 +1,8 @@
+# antitrustBayes 0.3.0.9005
+
+- Align pre- and post-integration merger reports with the products available in each state.
+- Document posterior elasticities, diversion, compensating variation, hypothetical monopolist tests and price changes separately.
+
 # antitrustBayes 0.3.0.9004
 
 - Separate backend setup, bridge restoration and fit provenance and share dependency checks across both test jobs.

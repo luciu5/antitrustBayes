@@ -2,7 +2,7 @@
 
 ## Post-merge hosted run, 2026-10-20 EDT / 2026-10-21 UTC
 
-The first [hosted run on main at `ab5878a`](https://github.com/luciu5/antitrustBayes/actions/runs/39532459744)
+The first [hosted run on main at `ab5878a`](https://github.com/oligopod/antitrustBayes/actions/runs/39532459744)
 installed the pinned dependencies and passed the optional-free/provenance
 checks, then failed package tests because the Stan parsing prerequisite called
 `cmdstanr::cmdstan_path()` before handling an unconfigured CmdStan installation.
@@ -38,9 +38,9 @@ The workflow now uses these independently checked sources:
 | trade | 0.8.9.9002 | `2826df0fc3530c01066000725f643b060e71d136` | `f8f9c5cceb1d93a4b270477698f214981c17ade9` |
 | cmdstanr | 0.9.0.9002 | `55342f4f6c9300f9a47046f107b4db9b5e468aa6` | `aa7dc6897009f5e9d3d3209a8f7851fa4903988c` |
 
-The [antitrust](https://github.com/luciu5/antitrust/blob/20f0923fc560295e04310aed5615c19dadf672cb/DESCRIPTION),
-[coordination](https://github.com/luciu5/coordination/blob/6955c4845df0c1de98eb540423118b53732211e5/DESCRIPTION),
-[trade](https://github.com/luciu5/trade/blob/2826df0fc3530c01066000725f643b060e71d136/DESCRIPTION),
+The [antitrust](https://github.com/oligopod/antitrust/blob/20f0923fc560295e04310aed5615c19dadf672cb/DESCRIPTION),
+[coordination](https://github.com/oligopod/coordination/blob/6955c4845df0c1de98eb540423118b53732211e5/DESCRIPTION),
+[trade](https://github.com/oligopod/trade/blob/2826df0fc3530c01066000725f643b060e71d136/DESCRIPTION),
 and [CmdStanR](https://github.com/stan-dev/cmdstanr/blob/55342f4f6c9300f9a47046f107b4db9b5e468aa6/DESCRIPTION)
 descriptions were inspected at their exact revisions through read-only GitHub
 access. Local structural checkouts have those tracked HEAD revisions; an

@@ -1,4 +1,15 @@
-> Specification 14 (`0.2.0.9009`) defaults to relative shares. The current
+# Specification 15 defaults
+
+For new Gaussian relative-share fits, `share_residual_model = "demand_shock"`
+separates demand shocks from measurement error. For simulations of estimated
+fits, `demand_anchoring = "latent_quality"` solves the baseline using posterior
+demand. To reproduce the paper's specification 14 settings use
+`share_residual_model = "combined"` and `demand_anchoring = "observed"`.
+Changing the residual model requires a new fit. Archived specification 14
+results describe the earlier likelihood and baseline. Absolute-share fits
+retain their original residual model.
+
+> Specification 14 (`0.2.0.9009`) introduced relative shares. Its
 > focused route is [the native target checks](relative_share_target_checks.R)
 > followed by [paired backend validation](relative_share_backend_validation.R),
 > including Logit/CES M4T4. [Executed implementation results](relative_share_implementation/README.md)

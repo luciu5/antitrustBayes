@@ -201,7 +201,9 @@ This uses a 5% rate-reduction threshold. Its reported frequency includes every
 requested calculation only after the length and missingness checks pass. HMT
 solver failures are separate from price-index failures. A positive output-price SSNIP has the
 wrong direction for depositors. See `?HypoMonTest` for the guideline convention
-and `?"BayesSim-methods"` for other metrics and their scales.
+and `?"calcPriceDelta,BayesSim-method"` for price changes. For other metrics,
+see `?"elast,BayesSim-method"`, `?"diversion,BayesSim-method"` and
+`?"CV,BayesSim-method"`.
 
 ## Share basis and model comparison
 
