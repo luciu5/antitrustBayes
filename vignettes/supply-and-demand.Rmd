@@ -150,7 +150,7 @@ In a **core–fringe** game, only the core acts strategically. In a
 **Stackelberg** game, leaders anticipate the responses of strategic
 followers. A small fringe or weak follower responses can make baseline
 margins hard to distinguish from those in a simultaneous game. The
-[coordination package](https://github.com/luciu5/coordination) implements
+[coordination package](https://github.com/oligopod/coordination) implements
 these games. A second-score auction describes competition for contracts.
 The paper excludes it from the banking application, leaving seven candidates.
 
@@ -197,7 +197,7 @@ A single snapshot can leave the split between demand and measurement
 error sensitive to priors. See `?bayes_est` and `?posterior_policy_draws`.
 
 The package also supports bargaining when the institution warrants it.
-The [technical reference](https://github.com/luciu5/antitrustBayes/blob/main/doc/estimation_reference.md)
+The [technical reference](https://github.com/oligopod/antitrustBayes/blob/main/doc/estimation_reference.md)
 gives margin formulas, prior and sampler choices, and saved-fit conventions.
 
 The [posterior workflow](posterior-workflow.html) shows how to weight competing

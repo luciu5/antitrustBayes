@@ -21,7 +21,7 @@ Inspect the saved diagnostic review before using the results.
 
 ## Reconcile the shared snapshot
 
-The [extraction script](https://github.com/luciu5/antitrust/blob/master/data-raw/pnb.R)
+The [extraction script](https://github.com/oligopod/antitrust/blob/master/data-raw/pnb.R)
 selects event 1 in 1960, checks the source file digest and sorts by deposits.
 Join on `ownerPre` and `tophold`, not row numbers. All 39 IDs and deposit
 totals agree with the previous Bayesian example. The old rates used time

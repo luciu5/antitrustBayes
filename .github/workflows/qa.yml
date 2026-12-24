@@ -54,13 +54,13 @@ env:
   RELEASE_CERTIFICATION: ${{ inputs.release_certification && 'true' || 'false' }}
   RELEASE_BRANCH_BUILD: ${{ (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/release/')) || (github.event_name == 'pull_request' && (startsWith(github.head_ref, 'release/') || startsWith(github.base_ref, 'release/'))) }}
   RELEASE_PIN_BUILD: ${{ (inputs.release_certification == true) || (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/release/')) || (github.event_name == 'pull_request' && (startsWith(github.head_ref, 'release/') || startsWith(github.base_ref, 'release/'))) }}
-  ANTITRUST_REPO: "luciu5/antitrust"
+  ANTITRUST_REPO: "oligopod/antitrust"
   ANTITRUST_RELEASE_SHA: ${{ inputs.antitrust_release_sha }}
   ANTITRUST_REQUESTED_REF: ${{ inputs.antitrust_ref || 'master' }}
-  COORDINATION_REPO: "luciu5/coordination"
+  COORDINATION_REPO: "oligopod/coordination"
   COORDINATION_RELEASE_SHA: ${{ inputs.coordination_release_sha }}
   COORDINATION_REQUESTED_REF: ${{ inputs.coordination_ref || 'main' }}
-  TRADE_REPO: "luciu5/trade"
+  TRADE_REPO: "oligopod/trade"
   TRADE_RELEASE_SHA: ${{ inputs.trade_release_sha }}
   TRADE_REQUESTED_REF: ${{ inputs.trade_ref || 'master' }}
   CMDSTANR_SHA: "55342f4f6c9300f9a47046f107b4db9b5e468aa6"

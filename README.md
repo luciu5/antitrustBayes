@@ -6,8 +6,8 @@ and competition? In the bank example below, the same observations imply a
 and **no change under monopolistic competition**.
 
 `antitrustBayes` estimates demand and conduct from prices, quantities and
-margins. It uses [antitrust](https://github.com/luciu5/antitrust) and
-[coordination](https://github.com/luciu5/coordination) to simulate merger
+margins. It uses [antitrust](https://github.com/oligopod/antitrust) and
+[coordination](https://github.com/oligopod/coordination) to simulate merger
 counterfactuals under competing models. Compare the distributions of price
 and welfare effects or average predictions using posterior model probabilities.
 
@@ -16,9 +16,9 @@ This package accompanies Taragin (n.d.),
 See [mergerBayes](https://github.com/luciu5/mergerBayes) for the manuscript,
 data construction, replication code and results.
 
-[Release notes](NEWS.md) · [Report a bug](https://github.com/luciu5/antitrustBayes/issues/new?template=bug_report.yml)
+[Release notes](NEWS.md) · [Report a bug](https://github.com/oligopod/antitrustBayes/issues/new?template=bug_report.yml)
 
-The [replication guide](https://github.com/luciu5/antitrustBayes/blob/main/doc/replication.md) distinguishes the
+The [replication guide](https://github.com/oligopod/antitrustBayes/blob/main/doc/replication.md) distinguishes the
 illustrative market, the paper's specification-14 results and current
 specification-15 estimation. It includes the pinned project revisions
 and the command to verify the banking exhibits without sampling.
@@ -53,7 +53,7 @@ rebuild also covers an already installed copy of the same revision.
 
 ```r
 install.packages(c("remotes", "knitr", "rmarkdown"))
-remotes::install_github("luciu5/antitrustBayes", build_vignettes = TRUE,
+remotes::install_github("oligopod/antitrustBayes", build_vignettes = TRUE,
                         force = TRUE, upgrade = "never")
 browseVignettes("antitrustBayes")
 ```
@@ -186,7 +186,7 @@ second-score auction, and three versions each of Bertrand and Cournot
 competition (simultaneous, core–fringe and Stackelberg). The banking
 application omits the auction. The package also supports Nash bargaining.
 
-The [technical reference](https://github.com/luciu5/antitrustBayes/blob/main/doc/estimation_reference.md) covers model
+The [technical reference](https://github.com/oligopod/antitrustBayes/blob/main/doc/estimation_reference.md) covers model
 equations, priors, sampling controls, optional Nutpie estimation, separate
 fixed-count fits and saved-fit compatibility. For development checks and
-statistical validation see the [evidence index](https://github.com/luciu5/antitrustBayes/blob/main/doc/README.md).
+statistical validation see the [evidence index](https://github.com/oligopod/antitrustBayes/blob/main/doc/README.md).

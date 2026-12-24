@@ -20,7 +20,7 @@ provides the paper's inputs, replication scripts and results.
 Follow the guides in order with
 \code{vignette("pnb-merger", package = "antitrustBayes")} and the
 corresponding names below. For a copy installed without vignettes, see
-the \href{https://github.com/luciu5/antitrustBayes#installation}{guide installation instructions}.
+the \href{https://github.com/oligopod/antitrustBayes#installation}{guide installation instructions}.
 \enumerate{
 \item \code{pnb-merger} compares conduct assumptions using
 \code{\link{bayes_specify}} and \code{\link{bayes_sim}} without Stan.
@@ -33,7 +33,7 @@ merger effects under model uncertainty.
 markets and periods become available.
 }
 The guides build without sampling or evidence calculations. The
-\href{https://github.com/luciu5/antitrustBayes/blob/main/doc/estimation_reference.md}{technical reference}
+\href{https://github.com/oligopod/antitrustBayes/blob/main/doc/estimation_reference.md}{technical reference}
 covers sampler choices, priors and saved-fit compatibility.
 }
 \references{
@@ -42,8 +42,9 @@ covers sampler choices, priors and saved-fit compatibility.
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://github.com/luciu5/antitrustBayes}
-  \item Report bugs at \url{https://github.com/luciu5/antitrustBayes/issues}
+  \item \url{https://oligopod.github.io/antitrustBayes/}
+  \item \url{https://github.com/oligopod/antitrustBayes}
+  \item Report bugs at \url{https://github.com/oligopod/antitrustBayes/issues}
 }
 
 }

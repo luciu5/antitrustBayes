@@ -156,7 +156,7 @@ A tariff changes firms' costs even under strategic independence.
 The paper's synthetic experiments show why identifying the type of
 rivalry can then matter. Price and quantity setters can pass through
 different fractions of a cost increase and make different adjustments
-on untaxed products. The [trade package](https://github.com/luciu5/trade)
+on untaxed products. The [trade package](https://github.com/oligopod/trade)
 provides tools for studying such interventions. For this merger,
 the largest gain from learning conduct comes from finding out **whether**
 the banks interact strategically.

@@ -26,7 +26,7 @@ deposit that switches between them stays with the same owner. Raising the
 rate still costs the bank money on existing accounts, but attracts less new
 business for the combined firm. That weakens its incentive to bid for deposits.
 
-This guide uses [antitrustBayes](https://github.com/luciu5/antitrustBayes#installation)
+This guide uses [antitrustBayes](https://github.com/oligopod/antitrustBayes#installation)
 and supplied parameters. You can run every step without CmdStan.
 
 ## Set up the market
