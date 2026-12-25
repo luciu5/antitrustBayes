@@ -30,7 +30,7 @@
 ## Independent conduct identities use solved shares and ownership, rather than
 ## calcMargins(), to catch a wrong family, sign, or bargaining reconstruction.
 .family_expected_markup <- function(model, supply, pre) {
-  shares <- antitrust::calcShares(model, preMerger = pre,
+  shares <- antitrust::calcShares(model, pre = pre,
                                   revenue = methods::is(model, "CES"))
   owner <- if (pre) model@ownerPre else model@ownerPost
   firm <- as.numeric(owner %*% shares)
@@ -190,7 +190,7 @@ test_that("posterior auction paths carry fixed quality, value indices, and exite
             owner <- if (pre) model@ownerPre else model@ownerPost
             weights <- exp(value[active] + model@slopes$alpha * cost[active])
             expected <- weights / (1 + sum(weights))
-            shares <- antitrust::calcShares(model, preMerger = pre)
+            shares <- antitrust::calcShares(model, pre = pre)
             expect_equal(as.numeric(shares[active]), as.numeric(expected), tolerance = 1e-10)
             expect_true(all(is.na(shares[!active])))
             firm <- as.numeric(owner[active, active, drop = FALSE] %*% expected)

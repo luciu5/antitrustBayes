@@ -220,12 +220,12 @@ test_that("latent input Logit preserves value primitives across B/C policies", {
     expect_lt(max(abs(unname(simulated@mcPre) -
                       unname(simulated@pricePre) -
                       antitrust::calcMargins(simulated,
-                                             preMerger = TRUE,
+                                             pre = TRUE,
                                              level = TRUE))), 1e-6)
     expect_lt(max(abs(unname(simulated@mcPost) -
                       unname(simulated@pricePost) -
                       antitrust::calcMargins(simulated,
-                                             preMerger = FALSE,
+                                             pre = FALSE,
                                              level = TRUE))), 1e-6)
     diag <- result@metadata$latent_diagnostics$unit_1[[1L]]
     expect_equal(sum(diag$reference_quantity_shares), .8, tolerance = 1e-10)
@@ -254,7 +254,7 @@ test_that("nonzero input quality moves the baseline without changing values", {
     expect_true(any(abs(changed$price_discrepancy) > 1e-8))
     expect_equal(sum(changed$reference_quantity_shares), .8,
                  tolerance = 1e-10)
-    markdown <- antitrust::calcMargins(changed$model, preMerger = TRUE,
+    markdown <- antitrust::calcMargins(changed$model, pre = TRUE,
                                        level = TRUE)
     expect_true(all(is.finite(markdown) & markdown > 0))
     expect_lt(max(abs(original_values - changed$model@pricePre - markdown)),
@@ -280,7 +280,7 @@ test_that("latent input Logit supports native Stackelberg and core-fringe paths"
     expect_equal(unname(simulated@mcPost), unname(simulated@mcPre),
                  tolerance = 1e-10)
     residual <- unname(simulated@mcPost) - unname(simulated@pricePost) -
-      antitrust::calcMargins(simulated, preMerger = FALSE, level = TRUE)
+      antitrust::calcMargins(simulated, pre = FALSE, level = TRUE)
     expect_true(all(is.finite(residual)))
     expect_lt(max(abs(residual)), 1e-6)
     diag <- result@metadata$latent_diagnostics$unit_1[[1L]]

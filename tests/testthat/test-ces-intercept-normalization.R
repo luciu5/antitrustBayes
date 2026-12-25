@@ -160,7 +160,7 @@ test_that("the single-market flag that selects the free intercept reaches both S
       insideSize = 1000)$models[[1L]][[1L]])
     truth <- if (methods::is(truth, "AntitrustFit")) truth@model else truth
   }
-  lerner <- as.numeric(suppressWarnings(antitrust::calcMargins(truth, preMerger = TRUE)))
+  lerner <- as.numeric(suppressWarnings(antitrust::calcMargins(truth, pre = TRUE)))
   data <- data.frame(prices = price, quantities = quantities, margins = lerner,
     market = "single", year = "period", group = letters[1:4],
     outside_price = outside_price, margin_observed = TRUE)

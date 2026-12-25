@@ -70,12 +70,12 @@ for (case in c("CF", "CS")) {
         old_welfare_difference = NA_real_, quality_costs_preserved = NA,
         failure = sim@failures[[unit]][[i]]))
       pre_foc <- model@mcPre - model@pricePre -
-        antitrust::calcMargins(model, preMerger = TRUE, level = TRUE)
+        antitrust::calcMargins(model, pre = TRUE, level = TRUE)
       post_foc <- model@mcPost - model@pricePost -
-        antitrust::calcMargins(model, preMerger = FALSE, level = TRUE)
+        antitrust::calcMargins(model, pre = FALSE, level = TRUE)
       welfare <- c(as.numeric(antitrust::CV(model)),
-                   as.numeric(antitrust::calcProducerSurplus(model, preMerger = TRUE)),
-                   as.numeric(antitrust::calcProducerSurplus(model, preMerger = FALSE)))
+                   as.numeric(antitrust::calcProducerSurplus(model, pre = TRUE)),
+                   as.numeric(antitrust::calcProducerSurplus(model, pre = FALSE)))
       stopifnot(all(is.finite(welfare)),
                 identical(as.numeric(model@mcPre), as.numeric(model@mcPost)))
       price_diff <- share_diff <- welfare_diff <- NA_real_
@@ -85,8 +85,8 @@ for (case in c("CF", "CS")) {
         share_diff <- maxabs(c(sim@shares_pre[[unit]][i, ] - old@shares_pre[[unit]][i, ],
                                sim@shares_post[[unit]][i, ] - old@shares_post[[unit]][i, ]))
         old_welfare <- c(as.numeric(antitrust::CV(old_model)),
-                        as.numeric(antitrust::calcProducerSurplus(old_model, preMerger = TRUE)),
-                        as.numeric(antitrust::calcProducerSurplus(old_model, preMerger = FALSE)))
+                        as.numeric(antitrust::calcProducerSurplus(old_model, pre = TRUE)),
+                        as.numeric(antitrust::calcProducerSurplus(old_model, pre = FALSE)))
         welfare_diff <- maxabs(welfare - old_welfare)
         stopifnot(maxabs(model@mcPre - old_model@mcPre) < 1e-9)
         stopifnot(identical(as.numeric(model@insideSize),

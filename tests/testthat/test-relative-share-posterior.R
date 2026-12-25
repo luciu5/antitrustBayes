@@ -385,7 +385,7 @@ test_that("relative latent policies retain the structural cost primitive", {
       before <- observed$models[[1L]][[draw]]@model
       after <- latent$models[[1L]][[draw]]@model
       expect_equal(after@mcPre, before@mcPre, tolerance = 1e-10)
-      expect_equal(as.numeric(antitrust::calcMC(after, preMerger = TRUE)),
+      expect_equal(as.numeric(antitrust::calcMC(after, pre = TRUE)),
         as.numeric(after@mcPre), tolerance = 1e-7)
     }
     merger <- suppressWarnings(simulate(fit, c("a", "a", "c"),
@@ -463,8 +463,8 @@ test_that("relative exact-role policies reuse their rho-conditioned quality and 
         promoted <- trade::as_trade_fit(source, policy = "tariff", tariffPre = 0,
           cost_basis = "effective", margin_basis = "net_revenue")
         solved <- suppressWarnings(trade::simulate(promoted, tariffPost = c(0, .2, .2)))
-        before <- trade::tariff_accounts(solved, preMerger = TRUE)
-        after <- trade::tariff_accounts(solved, preMerger = FALSE)
+        before <- trade::tariff_accounts(solved, pre = TRUE)
+        after <- trade::tariff_accounts(solved, pre = FALSE)
         expect_true(all(is.finite(after$price)))
         expect_equal(after$physical_cost, before$physical_cost, tolerance = 1e-12)
         if (structure == "stackelberg")

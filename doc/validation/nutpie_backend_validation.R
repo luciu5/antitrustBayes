@@ -131,10 +131,10 @@ nutpie_validation_ces_fixture <- function(conduct) {
   prepared <- suppressWarnings(antitrustBayes::posterior_policy_models(specified, n_draws = 1L))
   model <- prepared$models[[1L]][[1L]]
   if (methods::is(model, "AntitrustFit")) model <- model@model
-  margin <- as.numeric(antitrust::calcMargins(model, preMerger = TRUE))
-  cost <- as.numeric(antitrust::calcMC(model, preMerger = TRUE))
+  margin <- as.numeric(antitrust::calcMargins(model, pre = TRUE))
+  cost <- as.numeric(antitrust::calcMC(model, pre = TRUE))
   model@priceStart <- model@pricePre * 1.13 + .037
-  solved <- as.numeric(antitrust::calcPrices(model, preMerger = TRUE))
+  solved <- as.numeric(antitrust::calcPrices(model, pre = TRUE))
   price_error <- max(abs(solved - model@pricePre))
   stopifnot(all(is.finite(margin)), all(margin > 0 & margin < 1), all(cost > 0), price_error < 1e-6)
   fixture$id <- paste0("CES_", conduct)
@@ -246,8 +246,8 @@ nutpie_validation_policy <- function(fit, seed = 491871L) {
           list(corePost = remap(promoted@tariff_state$corePre))
         solved <- suppressWarnings(do.call(trade::simulate, c(list(promoted,
           ownerPost = owners, tariffPost = if (regime == "tariff25") tariff else 0), roles)))
-        before <- trade::tariff_accounts(solved, preMerger = TRUE)
-        after <- trade::tariff_accounts(solved, preMerger = FALSE)
+        before <- trade::tariff_accounts(solved, pre = TRUE)
+        after <- trade::tariff_accounts(solved, pre = FALSE)
         error <- max(abs(before$physical_cost - after$physical_cost))
         stopifnot(is.finite(error), error < 1e-8, all(is.finite(after$price)))
         record$status <- "ok"

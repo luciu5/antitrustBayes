@@ -50,13 +50,13 @@ relative_panel_policy_checks <- function(root, output_dir, n_draws=4L,
       original<-if(methods::is(anchor,'AntitrustFit'))anchor@model else anchor
       add(case,backend,uid,draw,'physical_cost_preserved',max(abs(model@mcPre-original@mcPre)),1e-10)
       add(case,backend,uid,draw,'baseline_supply_foc',
-        max(abs(as.numeric(quiet(antitrust::calcMC(model,preMerger=TRUE)))-model@mcPre)),1e-6)
+        max(abs(as.numeric(quiet(antitrust::calcMC(model,pre=TRUE)))-model@mcPre)),1e-6)
       index<-which(as.character(fit@data$market)==as.character(latent$units$market[unit]) &
         as.character(fit@data$year)==as.character(latent$units$year[unit]))
       cell<-unique(as.integer(fit@stan_data$market_year_idx[index]))
       reference<-model;reference@pricePre<-as.numeric(fit@data$prices[index])
       target<-exp(v[position,index]-max(v[position,index]));target<-target/sum(target)
-      actual<-as.numeric(quiet(antitrust::calcShares(reference,preMerger=TRUE)))
+      actual<-as.numeric(quiet(antitrust::calcShares(reference,pre=TRUE)))
       actual<-actual/sum(actual)
       add(case,backend,uid,draw,'reference_relative_shares',max(abs(actual-target)),1e-8)
       if(uid %in% c('m1_t1','m4_t4')) {
@@ -68,8 +68,8 @@ relative_panel_policy_checks <- function(root, output_dir, n_draws=4L,
             owner_post<-owner;if(regime=='merger')owner_post[owner_post==firms[2L]]<-firms[1L]
             solved<-quiet(trade::simulate(promoted,ownerPost=owner_post,
               tariffPost=if(regime=='merger')0 else ifelse(owner %in% firms[1:2],0,.25/1.25)))
-            pre<-trade::tariff_accounts(solved,preMerger=TRUE)
-            post<-trade::tariff_accounts(solved,preMerger=FALSE)
+            pre<-trade::tariff_accounts(solved,pre=TRUE)
+            post<-trade::tariff_accounts(solved,pre=FALSE)
             if(any(!is.finite(post$price)))stop('Nonfinite counterfactual price')
             max(abs(pre$physical_cost-post$physical_cost))
           },error=identity)

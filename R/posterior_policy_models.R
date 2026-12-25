@@ -147,7 +147,7 @@ posterior_policy_models <- function(fit, draw_plan = NULL, n_draws = NULL,
         }
         structural <- if (is.null(native_structure)) model@model else model
         baseline_cost <- tryCatch(
-          as.numeric(antitrust::calcMC(structural, preMerger = TRUE)),
+          as.numeric(antitrust::calcMC(structural, pre = TRUE)),
           error = function(e) NULL)
         if (!is.null(baseline_cost) && length(baseline_cost) == nrow(df) &&
             all(is.finite(baseline_cost)) && any(baseline_cost <= 0)) {

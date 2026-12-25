@@ -8,7 +8,7 @@
 \usage{
 simulation_diagnostics(object, weights = NULL)
 
-\S4method{calcPrices}{BayesSim}(object, preMerger = TRUE)
+\S4method{calcPrices}{BayesSim}(object, pre = TRUE)
 
 \S4method{checkEquilibrium}{BayesSim}(object, level = c("basic", "full"), tolerance = 1e-06)
 }
@@ -18,7 +18,7 @@ simulation_diagnostics(object, weights = NULL)
 \item{weights}{Optional nonnegative weights in requested draw order, common
 to all market units. Defaults to equal weights. These are not model weights.}
 
-\item{preMerger}{TRUE for baseline prices, FALSE for final prices.}
+\item{pre}{TRUE for baseline prices, FALSE for final prices.}
 
 \item{level}{Select basic or full checks as in antitrust::checkEquilibrium().}
 

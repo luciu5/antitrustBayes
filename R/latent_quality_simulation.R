@@ -933,12 +933,12 @@ posterior_policy_draws <- function(fit, n_draws = NULL, seed = NULL,
   model@pricePre <- prices_reference
   ## calcShares() and calcMargins() read @pricePre. Capture the explicit
   ## reference state before the root changes that slot.
-  reference_quantity <- as.numeric(calcShares(model, preMerger = TRUE,
+  reference_quantity <- as.numeric(calcShares(model, pre = TRUE,
                                                revenue = FALSE))
-  reference_revenue <- as.numeric(calcShares(model, preMerger = TRUE,
+  reference_revenue <- as.numeric(calcShares(model, pre = TRUE,
                                               revenue = TRUE))
   reference_markup <- tryCatch(
-    as.numeric(calcMargins(model, preMerger = TRUE, level = TRUE)),
+    as.numeric(calcMargins(model, pre = TRUE, level = TRUE)),
     error = function(e) rep(NA_real_, n)
   )
   foc <- if (isTRUE(model@output)) {
@@ -951,7 +951,7 @@ posterior_policy_draws <- function(fit, n_draws = NULL, seed = NULL,
   }
   foc_reference <- foc(prices_reference, reference_markup)
   ## This is deliberately the native/antitrust price root, not calcMC().
-  solved <- calcPrices(model, preMerger = TRUE)
+  solved <- calcPrices(model, pre = TRUE)
   if (length(solved) != n || any(!is.finite(solved)) ||
       (!real_rates && any(solved <= 0))) stop("Latent-quality pre-policy equilibrium returned invalid prices.", call. = FALSE)
   if (!identical(as.numeric(model@mcPre), old_mc)) {
@@ -959,8 +959,8 @@ posterior_policy_draws <- function(fit, n_draws = NULL, seed = NULL,
          call. = FALSE)
   }
   model@pricePre <- as.numeric(solved)
-  latent_quantity <- as.numeric(calcShares(model, preMerger = TRUE, revenue = FALSE))
-  latent_revenue <- as.numeric(calcShares(model, preMerger = TRUE, revenue = TRUE))
+  latent_quantity <- as.numeric(calcShares(model, pre = TRUE, revenue = FALSE))
+  latent_revenue <- as.numeric(calcShares(model, pre = TRUE, revenue = TRUE))
   if (methods::is(model, "CES")) {
     ## mktSize is the original total expenditure budget. The inside slot is
     ## derived from it after demand replacement; it must not redefine budget.
@@ -975,7 +975,7 @@ posterior_policy_draws <- function(fit, n_draws = NULL, seed = NULL,
     model@shareInside <- sum(latent_quantity)
   }
   markup_pre <- tryCatch(
-    as.numeric(calcMargins(model, preMerger = TRUE, level = TRUE)),
+    as.numeric(calcMargins(model, pre = TRUE, level = TRUE)),
     error = function(e) rep(NA_real_, n)
   )
   foc_solved <- foc(model@pricePre, markup_pre)

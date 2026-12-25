@@ -56,9 +56,9 @@ test_that("latent auction value and costs remain fixed under cost and ownership 
   index <- changed@slopes$meanval + changed@slopes$alpha*changed@mcDelta
   expect_equal(index - changed@slopes$alpha*changed@mcPost, value, tolerance = 1e-12)
   expected <- exp(index); expected <- expected/(1+sum(expected))
-  expect_equal(unname(antitrust::calcShares(changed, preMerger = FALSE)), unname(expected), tolerance = 1e-12)
+  expect_equal(unname(antitrust::calcShares(changed, pre = FALSE)), unname(expected), tolerance = 1e-12)
   expect_equal(unname(changed@pricePost - changed@mcPost),
-    unname(antitrust::calcMargins(changed, preMerger = FALSE, level = TRUE)), tolerance = 1e-12)
+    unname(antitrust::calcMargins(changed, pre = FALSE, level = TRUE)), tolerance = 1e-12)
 })
 
 test_that("auction policy realization rejects unsupported input CES before constructing draws", {

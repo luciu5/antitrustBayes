@@ -130,9 +130,9 @@ test_that("public input Logit keeps nonzero quality fixed through a value shock"
         expect_lt(pre_diag$max_abs_foc_at_latent_pre, 1e-6)
         expect_lt(post_diag$max_abs_foc_at_latent_pre, 1e-6)
         pre_resid <- unname(pre_model@mcPre) - unname(pre_model@pricePre) -
-          antitrust::calcMargins(pre_model, preMerger = TRUE, level = TRUE)
+          antitrust::calcMargins(pre_model, pre = TRUE, level = TRUE)
         post_resid <- unname(post_model@mcPost) - unname(post_model@pricePost) -
-          antitrust::calcMargins(post_model, preMerger = FALSE, level = TRUE)
+          antitrust::calcMargins(post_model, pre = FALSE, level = TRUE)
         expect_lt(max(abs(pre_resid)), 1e-6)
         expect_lt(max(abs(post_resid)), 1e-6)
       }

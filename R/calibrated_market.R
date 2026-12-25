@@ -164,7 +164,7 @@
     price_start = unname(probe$prices * 1.13 + 0.037)
   )
   markup <- as.numeric(antitrust::calcMargins(
-    constructed$model, preMerger = TRUE, level = TRUE
+    constructed$model, pre = TRUE, level = TRUE
   ))
   if (length(markup) != length(geometry$prices) ||
       any(!is.finite(markup)) || any(markup <= 0)) {
@@ -185,12 +185,12 @@
   )
   model <- constructed$model
   fitted_margins <- tryCatch(
-    as.numeric(antitrust::calcMargins(model, preMerger = TRUE, level = FALSE)),
+    as.numeric(antitrust::calcMargins(model, pre = TRUE, level = FALSE)),
     error = function(e) stop("Could not recover public-model margins: ",
                              conditionMessage(e), call. = FALSE)
   )
   recovered_costs <- tryCatch(
-    as.numeric(antitrust::calcMC(model, preMerger = TRUE)),
+    as.numeric(antitrust::calcMC(model, pre = TRUE)),
     error = function(e) stop("Could not recover public-model costs: ",
                              conditionMessage(e), call. = FALSE)
   )
@@ -225,7 +225,7 @@
          call. = FALSE)
   }
   equilibrium_prices <- tryCatch(
-    as.numeric(antitrust::calcPrices(check_model, preMerger = TRUE)),
+    as.numeric(antitrust::calcPrices(check_model, pre = TRUE)),
     error = function(e) stop("Fresh equilibrium solve failed: ",
                              conditionMessage(e), call. = FALSE)
   )
@@ -241,7 +241,7 @@
   }
   check_model@pricePre <- equilibrium_prices
   public_shares <- tryCatch(
-    as.numeric(antitrust::calcShares(check_model, preMerger = TRUE)),
+    as.numeric(antitrust::calcShares(check_model, pre = TRUE)),
     error = function(e) stop("Could not recompute public-model shares at solved prices: ",
                              conditionMessage(e), call. = FALSE)
   )
@@ -268,11 +268,11 @@
   foc_residual <- NA_real_
   if (identical(conduct$route, "core_fringe")) {
     foc_residual <- as.numeric(coordination::core_fringe_residuals(
-      model, preMerger = TRUE
+      model, pre = TRUE
     )$max)
   } else if (identical(conduct$route, "stackelberg")) {
     foc_residual <- as.numeric(coordination::stackelberg_residuals(
-      model, preMerger = TRUE
+      model, pre = TRUE
     )$max)
   }
   foc_available <- conduct$route %in% c("core_fringe", "stackelberg")
@@ -750,12 +750,12 @@ bayes_resolve_market <- function(market, costs = market$truth$costs,
     unname(quality)
   start <- as.numeric(market$truth$data$prices) * 1.13 + 0.037
   model@priceStart <- start
-  prices <- as.numeric(antitrust::calcPrices(model, preMerger = TRUE))
+  prices <- as.numeric(antitrust::calcPrices(model, pre = TRUE))
   if (length(prices) != J || any(!is.finite(prices) | prices <= 0))
     stop("Fresh equilibrium solve returned invalid prices.", call. = FALSE)
   model@pricePre <- prices
   model@prices <- prices
-  shares <- as.numeric(antitrust::calcShares(model, preMerger = TRUE))
+  shares <- as.numeric(antitrust::calcShares(model, pre = TRUE))
   if (length(shares) != J || any(!is.finite(shares) | shares <= 0) ||
       sum(shares) >= 1)
     stop("Fresh equilibrium solve returned invalid shares.", call. = FALSE)
@@ -764,16 +764,16 @@ bayes_resolve_market <- function(market, costs = market$truth$costs,
   model@margins <- (prices - costs) / prices
   verify <- model
   verify@priceStart <- prices * 0.87 + 0.019
-  check_prices <- as.numeric(antitrust::calcPrices(verify, preMerger = TRUE))
+  check_prices <- as.numeric(antitrust::calcPrices(verify, pre = TRUE))
   verify@pricePre <- check_prices
-  check_shares <- as.numeric(antitrust::calcShares(verify, preMerger = TRUE))
+  check_shares <- as.numeric(antitrust::calcShares(verify, pre = TRUE))
   price_error <- max(abs(check_prices - prices) / pmax(prices, 1e-12))
   share_error <- max(abs(check_shares - shares))
-  margins <- as.numeric(antitrust::calcMargins(model, preMerger = TRUE,
+  margins <- as.numeric(antitrust::calcMargins(model, pre = TRUE,
                                                level = FALSE))
-  markup <- as.numeric(antitrust::calcMargins(model, preMerger = TRUE,
+  markup <- as.numeric(antitrust::calcMargins(model, pre = TRUE,
                                               level = TRUE))
-  recovered <- as.numeric(antitrust::calcMC(model, preMerger = TRUE))
+  recovered <- as.numeric(antitrust::calcMC(model, pre = TRUE))
   cost_error <- max(abs(recovered - costs) / pmax(1, abs(costs)))
   foc_error <- max(abs(prices - costs - markup))
   if (length(margins) != J || any(!is.finite(margins) | margins <= 0 | margins >= 1) ||
@@ -784,9 +784,9 @@ bayes_resolve_market <- function(market, costs = market$truth$costs,
     stop("Fresh equilibrium failed margin, cost, or FOC validation.", call. = FALSE)
   role_error <- NA_real_
   if (market$design$conduct %in% c("BF", "CF"))
-    role_error <- as.numeric(coordination::core_fringe_residuals(model, preMerger = TRUE)$max)
+    role_error <- as.numeric(coordination::core_fringe_residuals(model, pre = TRUE)$max)
   if (market$design$conduct %in% c("BS", "CS"))
-    role_error <- as.numeric(coordination::stackelberg_residuals(model, preMerger = TRUE)$max)
+    role_error <- as.numeric(coordination::stackelberg_residuals(model, pre = TRUE)$max)
   if (!is.na(role_error) && (!is.finite(role_error) || role_error > 1e-6))
     stop("Fresh equilibrium rich-model FOC residual exceeds tolerance.", call. = FALSE)
   out <- market

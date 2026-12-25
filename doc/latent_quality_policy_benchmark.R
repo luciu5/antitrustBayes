@@ -269,8 +269,8 @@ policy_welfare <- function(model) {
                                total_welfare_change = NA_real_))
   tryCatch({
     consumer <- -as.numeric(antitrust::CV(model))
-    producer <- sum(antitrust::calcProducerSurplus(model, preMerger = FALSE)) -
-      sum(antitrust::calcProducerSurplus(model, preMerger = TRUE))
+    producer <- sum(antitrust::calcProducerSurplus(model, pre = FALSE)) -
+      sum(antitrust::calcProducerSurplus(model, pre = TRUE))
     c(consumer_welfare_change = consumer,
       producer_surplus_change = producer,
       total_welfare_change = consumer + producer)

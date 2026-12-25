@@ -15,8 +15,8 @@ recovery_config <- list(
 recovery_indices <- function(model, parties) {
   p <- model@pricePre
   post <- model@pricePost
-  q <- antitrust::calcShares(model, preMerger = TRUE, revenue = FALSE)
-  q1 <- antitrust::calcShares(model, preMerger = FALSE, revenue = FALSE)
+  q <- antitrust::calcShares(model, pre = TRUE, revenue = FALSE)
+  q1 <- antitrust::calcShares(model, pre = FALSE, revenue = FALSE)
   relative <- function(weights) {
     stopifnot(length(weights) == length(p), all(is.finite(weights)),
               all(weights >= 0), sum(p * weights) > 0)

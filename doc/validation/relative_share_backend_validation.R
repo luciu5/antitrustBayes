@@ -54,7 +54,7 @@ relative_validation_fixtures <- function() {
     specified <- bayes_specify(params, market)
     model_object <- suppressWarnings(posterior_policy_models(specified, n_draws=1L))$models[[1L]][[1L]]
     if (methods::is(model_object,'AntitrustFit')) model_object <- model_object@model
-    x$margins <- as.numeric(antitrust::calcMargins(model_object,preMerger=TRUE))
+    x$margins <- as.numeric(antitrust::calcMargins(model_object,pre=TRUE))
     stopifnot(all(is.finite(x$margins)),all(x$margins>0 & x$margins<1))
     out[[paste0('ces_',model)]] <- clean(x)
   }
@@ -74,7 +74,7 @@ relative_validation_fixtures <- function() {
     object <- suppressWarnings(posterior_policy_models(specified,n_draws=1L))$models[[1L]][[1L]]
     if(methods::is(object,'AntitrustFit'))object<-object@model
     rows[[length(rows)+1L]] <- data.frame(prices=price,quantities=quantity,
-      margins=as.numeric(antitrust::calcMargins(object,preMerger=TRUE)),
+      margins=as.numeric(antitrust::calcMargins(object,pre=TRUE)),
       group=x$group,market=paste0('m',m),year=paste0('t',tt))
   }
   data <- do.call(rbind,rows)

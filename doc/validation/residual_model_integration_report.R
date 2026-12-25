@@ -91,8 +91,8 @@ rmi_report_fit <- function(output, id) {
         model <- if (methods::is(source, "AntitrustFit")) source@model else source
         record$pre_foc <- max(abs(rmi_foc(model, TRUE)))
         reference <- model; reference@pricePre <- dat$prices
-        reference_share <- as.numeric(quiet(antitrust::calcShares(reference, preMerger = TRUE)))
-        pre_share <- as.numeric(quiet(antitrust::calcShares(model, preMerger = TRUE)))
+        reference_share <- as.numeric(quiet(antitrust::calcShares(reference, pre = TRUE)))
+        pre_share <- as.numeric(quiet(antitrust::calcShares(model, pre = TRUE)))
         no_op <- quiet(antitrust::simulate(source, antitrust::counterfactual(ownership = owner)))
         if (methods::is(no_op, "AntitrustFit")) no_op <- no_op@model
         record$no_op_error <- max(abs(no_op@pricePost - model@pricePre))
@@ -100,7 +100,7 @@ rmi_report_fit <- function(output, id) {
         if (methods::is(merger, "AntitrustFit")) merger <- merger@model
         record$post_foc <- max(abs(rmi_foc(merger, FALSE)))
         p0 <- model@pricePre; p1 <- merger@pricePost
-        q1 <- as.numeric(quiet(antitrust::calcShares(merger, preMerger = FALSE)))
+        q1 <- as.numeric(quiet(antitrust::calcShares(merger, pre = FALSE)))
         record$market_paasche <- sum(p1 * q1) / sum(p0 * q1) - 1
         record$party_paasche <- sum(p1[parties] * q1[parties]) / sum(p0[parties] * q1[parties]) - 1
         record$market_laspeyres <- sum(p1 * pre_share) / sum(p0 * pre_share) - 1
