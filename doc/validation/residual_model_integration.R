@@ -44,8 +44,8 @@ rmi_fixture <- function(case, config = rmi_config()) {
       parameters = if (ces) list(gamma = structural) else list(alpha = structural),
       output = ces, seed = config$seed + m * 100L + tt))
     model <- native@model; models[[id]] <- native
-    actual <- as.numeric(antitrust::calcShares(model, preMerger = TRUE))[seq_len(J)]
-    solved <- as.numeric(antitrust::calcPrices(model, preMerger = TRUE))[seq_len(J)]
+    actual <- as.numeric(antitrust::calcShares(model, pre = TRUE))[seq_len(J)]
+    solved <- as.numeric(antitrust::calcPrices(model, pre = TRUE))[seq_len(J)]
     observed <- rmi_softmax(log(shares) + measurement)
     # Match the fitted conditional margin likelihood at its observed firm shares.
     observed_full <- .8 * observed

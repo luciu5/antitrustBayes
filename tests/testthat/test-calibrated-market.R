@@ -57,7 +57,7 @@ test_that("calibrated Logit markets share one seeded geometry across conduct", {
       expect_null(market$truth$auction_value)
     }
     expect_equal(unname(antitrust::calcMC(market$truth$model,
-                                         preMerger = TRUE)),
+                                         pre = TRUE)),
                  unname(market$truth$costs), tolerance = 2e-6)
     expect_identical(unname(market$truth$data$shares),
                      unname(reference$truth$data$shares))

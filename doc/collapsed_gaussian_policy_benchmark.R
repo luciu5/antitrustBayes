@@ -83,8 +83,8 @@ cga_policy_benchmark <- function(run_dir, output = "doc/collapsed_gaussian_polic
         if (is.null(model)) return(rep(NA_real_, 3))
         tryCatch({
           consumer <- -as.numeric(antitrust::CV(model))
-          producer <- sum(antitrust::calcProducerSurplus(model, preMerger = FALSE)) -
-            sum(antitrust::calcProducerSurplus(model, preMerger = TRUE))
+          producer <- sum(antitrust::calcProducerSurplus(model, pre = FALSE)) -
+            sum(antitrust::calcProducerSurplus(model, pre = TRUE))
           c(consumer, producer, consumer + producer)
         }, error = function(x) {
           welfare_errors <<- c(welfare_errors, conditionMessage(x))

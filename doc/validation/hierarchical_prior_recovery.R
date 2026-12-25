@@ -84,9 +84,9 @@ hierarchy_oracle <- function(fixture) {
       prices = cell$price, parameters = list(alpha = -cell$alpha[1L], meanval = cell$meanval),
       ownerPre = cell$group, insideSize = 1000, priceOutside = 0,
       priceStart = cell$price * 1.17 + .05, labels = cell$group, output = TRUE)
-    solved <- as.numeric(antitrust::calcPrices(model@model, preMerger = TRUE))
-    reproduced_shares <- as.numeric(antitrust::calcShares(model@model, preMerger = TRUE))
-    recovered_cost <- as.numeric(antitrust::calcMC(model@model, preMerger = TRUE))
+    solved <- as.numeric(antitrust::calcPrices(model@model, pre = TRUE))
+    reproduced_shares <- as.numeric(antitrust::calcShares(model@model, pre = TRUE))
+    recovered_cost <- as.numeric(antitrust::calcMC(model@model, pre = TRUE))
     errors[[length(errors) + 1L]] <- data.frame(case = fixture$case, market = m, year = tt,
       price_error = max(abs(solved - cell$price)), share_error = max(abs(reproduced_shares - cell$share)),
       cost_error = max(abs(recovered_cost - cell$cost)))
@@ -114,8 +114,8 @@ hierarchy_policy_effects <- function(model, policy) {
       solved <- trade::simulate(trade_fit,
         ownerPost = if (regime == "merger") policy$owner else NULL,
         tariffPost = if (regime == "tariff25") policy$tariff else rep(0, length(policy$owner)))
-      pre <- trade::tariff_accounts(solved, preMerger = TRUE)
-      post <- trade::tariff_accounts(solved, preMerger = FALSE)
+      pre <- trade::tariff_accounts(solved, pre = TRUE)
+      post <- trade::tariff_accounts(solved, pre = FALSE)
       stopifnot(all(is.finite(post$price)), all(post$price > 0),
         max(abs(pre$physical_cost - post$physical_cost)) < 1e-7)
       data.frame(regime = regime, status = "ok", price_pct =

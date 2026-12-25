@@ -74,7 +74,7 @@ ds_alias_check <- function(seal, output) {
     max(abs(unlist(a@price_change))) < 1e-8)
   foc <- 0
   for (models in a@sims) for (model in models) for (pre in c(TRUE, FALSE)) {
-    shares <- antitrust::calcShares(model, preMerger = pre)
+    shares <- antitrust::calcShares(model, pre = pre)
     own <- if (pre) model@ownerPre else model@ownerPost
     prices <- if (pre) model@pricePre else model@pricePost
     values <- if (pre) model@mcPre else model@mcPost

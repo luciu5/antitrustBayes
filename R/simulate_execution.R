@@ -131,8 +131,8 @@
   model <- .terminal_model(result)
   price_pre <- as.numeric(model@pricePre)
   price_post <- as.numeric(model@pricePost)
-  shares_pre <- as.numeric(antitrust::calcShares(model, preMerger = TRUE))
-  shares_post <- as.numeric(antitrust::calcShares(model, preMerger = FALSE))
+  shares_pre <- as.numeric(antitrust::calcShares(model, pre = TRUE))
+  shares_post <- as.numeric(antitrust::calcShares(model, pre = FALSE))
   baseline <- .lineup_baseline(model)
   if (!is.null(baseline)) {
     idx <- match(model@labels, baseline@labels)

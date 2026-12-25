@@ -549,7 +549,7 @@ build_conduct_object <- function(params, draw_idx, market, ownerPre, ownerPost,
 ## applied later by antitrust::simulate().
 .bayes_core_model <- function(object, spec, ...) {
   core_parameters <- object@slopes
-  margins <- antitrust::calcMargins(object, preMerger = TRUE, level = FALSE)
+  margins <- antitrust::calcMargins(object, pre = TRUE, level = FALSE)
 
   ## Auction2ndLogit's legacy demand state treats meanval as log shares and
   ## keeps those shares fixed while solving the auction. Translate the
@@ -681,8 +681,8 @@ as_antitrust_fit <- function(object, spec = NULL, ...) {
     model@priceStart <- model@prices
     model@pricePre <- model@prices
     model@pricePost <- model@prices
-    model@mcPre <- antitrust::calcMC(model, preMerger = TRUE)
-    model@mcPost <- antitrust::calcMC(model, preMerger = FALSE)
+    model@mcPre <- antitrust::calcMC(model, pre = TRUE)
+    model@mcPost <- antitrust::calcMC(model, pre = FALSE)
     antitrust::initialize_cost_state(model)
   }
   model@mktSize <- model@insideSize / model@shareInside

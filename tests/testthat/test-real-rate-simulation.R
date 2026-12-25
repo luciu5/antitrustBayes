@@ -112,7 +112,7 @@ test_that("failure metadata retains domain obstruction and solver stage", {
   error <- structure(list(message = "positive domain excludes root",
                           category = "positive_domain_obstruction",
                           domain = "positive", minimum_rate = -.2,
-                          minimum_product = "b", preMerger = FALSE),
+                          minimum_product = "b", pre = FALSE),
                      class = c("rate_domain_error", "error", "condition"))
   info <- .bayes_sim_failure_detail(error, "post_equilibrium", 17L)
   expect_identical(info$category, "positive_domain_obstruction")
@@ -176,7 +176,7 @@ test_that("native real rates reuse policy plans and preserve value primitives", 
     expect_equal(model@mcPre, base@mcPre, tolerance = 1e-10)
     expect_equal(model@mcPost, 1.1 * model@mcPre, tolerance = 1e-10)
     expect_lt(max(abs(model@mcPost - model@pricePost -
-                       antitrust::calcMargins(model, preMerger = FALSE,
+                       antitrust::calcMargins(model, pre = FALSE,
                                               level = TRUE))), 1e-6)
     expect_equal(both@metadata$price_level_change$unit_1,
                  both@price_post$unit_1 - both@price_pre$unit_1)

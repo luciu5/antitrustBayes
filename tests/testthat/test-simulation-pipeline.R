@@ -38,7 +38,7 @@ test_that("fixed policies keep posterior rows, roles and terminal arrays across 
         model <- one@sims$unit_1[[i]]
         expect_equal(as.numeric(one@price_post$unit_1[i, ]), as.numeric(model@pricePost))
         expect_equal(as.numeric(one@shares_post$unit_1[i, ]),
-                     as.numeric(antitrust::calcShares(model, preMerger = FALSE)))
+                     as.numeric(antitrust::calcShares(model, pre = FALSE)))
       }
     }
   }
@@ -145,7 +145,8 @@ test_that("stored equilibria preserve market, draw and pricing stage for each ga
     fit <- .pipeline_fit(game)
     expect_error(posterior_diagnostics(fit), "Supplied draws")
     sim <- simulate(fit, c("a", "a", "c"), mc.cores = 1L)
-    expect_identical(calcPrices(sim, FALSE), sim@price_post)
+    expect_identical(calcPrices(sim, pre = FALSE), sim@price_post)
+    expect_identical(calcPrices(sim, pre = TRUE), sim@price_pre)
     expect_identical(calcPrices(sim), sim@price_pre)
     d <- simulation_diagnostics(sim)
     expect_equal(d$summary$retained_mass, 1)

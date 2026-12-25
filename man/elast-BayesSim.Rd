@@ -4,13 +4,13 @@
 \alias{elast,BayesSim-method}
 \title{Posterior Distribution of Elasticities}
 \usage{
-\S4method{elast}{BayesSim}(object, preMerger = TRUE, market = NULL, posterior = FALSE)
+\S4method{elast}{BayesSim}(object, pre = TRUE, market = NULL, posterior = FALSE)
 }
 \arguments{
 \item{object}{A \code{BayesSim} object.}
 
-\item{preMerger}{Logical. If \code{TRUE} (default), compute pre-merger
-elasticities; if \code{FALSE}, post-merger.}
+\item{pre}{Use \code{TRUE} (default) for the state before the step and
+\code{FALSE} for the state after it.}
 
 \item{market}{Which market(s) to compute for. Default \code{NULL} (first).}
 

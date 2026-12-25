@@ -49,7 +49,7 @@ nutpie_serialization_results <- function(fit) {
       cost_basis = "effective", margin_basis = "net_revenue")
     stopifnot(identical(identity, attr(promoted, "bayes_policy_draw", exact = TRUE)))
     baseline[[position]] <- list(class = class(source), identity = identity,
-      accounts = trade::tariff_accounts(promoted, preMerger = TRUE))
+      accounts = trade::tariff_accounts(promoted, pre = TRUE))
     for (regime in c("merger", "tariff25")) {
       remap <- function(roles) {
         if (regime == "merger") roles[roles == pair[[2L]]] <- pair[[1L]]
@@ -62,8 +62,8 @@ nutpie_serialization_results <- function(fit) {
       solved <- suppressWarnings(do.call(trade::simulate, c(list(promoted,
         ownerPost = if (regime == "merger") owner else as.character(data$group),
         tariffPost = if (regime == "tariff25") tariff else 0), roles)))
-      before <- trade::tariff_accounts(solved, preMerger = TRUE)
-      after <- trade::tariff_accounts(solved, preMerger = FALSE)
+      before <- trade::tariff_accounts(solved, pre = TRUE)
+      after <- trade::tariff_accounts(solved, pre = FALSE)
       cost_error <- max(abs(before$physical_cost - after$physical_cost))
       stopifnot(all(is.finite(after$price)), is.finite(cost_error), cost_error < 1e-8)
       policy[[length(policy) + 1L]] <- list(regime = regime,

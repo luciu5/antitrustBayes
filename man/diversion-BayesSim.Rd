@@ -6,7 +6,7 @@
 \usage{
 \S4method{diversion}{BayesSim}(
   object,
-  preMerger = TRUE,
+  pre = TRUE,
   revenue = FALSE,
   market = NULL,
   posterior = FALSE
@@ -15,8 +15,8 @@
 \arguments{
 \item{object}{A \code{BayesSim} object.}
 
-\item{preMerger}{Logical. If \code{TRUE} (default), compute pre-merger
-diversions.}
+\item{pre}{Use \code{TRUE} (default) for the state before the step and
+\code{FALSE} for the state after it.}
 
 \item{revenue}{Logical. If \code{TRUE}, compute revenue diversion.
 Default \code{FALSE}.}

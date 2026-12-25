@@ -176,8 +176,8 @@ test_that("nonzero single-market intercept states retain tariff costs and inheri
         if (candidate == "CS") list(leadersPost = promoted@tariff_state$leadersPre) else list()
       solved <- suppressWarnings(do.call(trade::simulate, c(list(promoted,
         ownerPost = fit@data$group, tariffPost = c(0, 0, .2, .2)), roles)))
-      before <- trade::tariff_accounts(solved, preMerger = TRUE)
-      after <- trade::tariff_accounts(solved, preMerger = FALSE)
+      before <- trade::tariff_accounts(solved, pre = TRUE)
+      after <- trade::tariff_accounts(solved, pre = FALSE)
       expect_equal(before$physical_cost, fixture$cost, tolerance = 1e-7, info = candidate)
       expect_equal(after$physical_cost, before$physical_cost, tolerance = 1e-10, info = candidate)
       expect_true(all(is.finite(after$price)), info = candidate)

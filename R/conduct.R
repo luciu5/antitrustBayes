@@ -11,9 +11,9 @@ conduct_weight <- function(object, firm_share) {
   )
 }
 
-conduct_state <- function(object, preMerger, revenue = FALSE) {
+conduct_state <- function(object, pre, revenue = FALSE) {
   nprod <- length(object@shares)
-  if (preMerger) {
+  if (pre) {
     owner <- object@ownerPre
     prices <- object@pricePre
     subset <- rep(TRUE, nprod)
@@ -25,7 +25,7 @@ conduct_state <- function(object, preMerger, revenue = FALSE) {
 
   shares <- antitrust::calcShares(
     object,
-    preMerger = preMerger,
+    pre = pre,
     revenue = revenue
   )
   inside <- sum(shares, na.rm = TRUE)
@@ -47,8 +47,8 @@ conduct_state <- function(object, preMerger, revenue = FALSE) {
 setMethod(
   "calcMargins",
   signature(object = "BayesConductLogit"),
-  function(object, preMerger = TRUE, exAnte = FALSE, level = FALSE) {
-    state <- conduct_state(object, preMerger, revenue = FALSE)
+  function(object, pre = TRUE, exAnte = FALSE, level = FALSE) {
+    state <- conduct_state(object, pre, revenue = FALSE)
     alpha <- abs(object@slopes$alpha)
     if (!is.finite(alpha) || alpha <= 0) {
       stop("The Logit price coefficient must be finite and nonzero.")
@@ -102,8 +102,8 @@ setMethod(
 setMethod(
   "calcMargins",
   signature(object = "BayesConductCES"),
-  function(object, preMerger = TRUE, exAnte = FALSE, level = FALSE) {
-    state <- conduct_state(object, preMerger, revenue = TRUE)
+  function(object, pre = TRUE, exAnte = FALSE, level = FALSE) {
+    state <- conduct_state(object, pre, revenue = TRUE)
     gamma <- object@slopes$gamma
     if (!is.finite(gamma) || gamma <= 1) {
       stop("The CES elasticity parameter gamma must exceed one.")

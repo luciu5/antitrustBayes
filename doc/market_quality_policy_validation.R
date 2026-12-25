@@ -99,8 +99,8 @@ if (length(replay)) {
       values <- lapply(sims, function(z) vapply(z@sims[[unit]], function(obj) {
         native <- if (methods::is(obj, "StructuralFit")) obj@model else obj
         consumer <- -as.numeric(antitrust::CV(native))
-        producer <- sum(antitrust::calcProducerSurplus(native, preMerger = FALSE))-
-          sum(antitrust::calcProducerSurplus(native, preMerger = TRUE))
+        producer <- sum(antitrust::calcProducerSurplus(native, pre = FALSE))-
+          sum(antitrust::calcProducerSurplus(native, pre = TRUE))
         c(consumer = consumer, producer = producer, total = consumer+producer)
       }, numeric(3L)))
       for (metric in rownames(values[[1L]]))

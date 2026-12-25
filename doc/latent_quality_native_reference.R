@@ -38,11 +38,11 @@ for (demand in c('logit','ces')) for (conduct in c('bertrand','cournot')) {
     obj <- obs
     obj@slopes$meanval <- latent$meanval
     predicted <- if(demand=='ces') {
-      antitrust::calcShares(obj,preMerger=TRUE,revenue=TRUE)
-    } else antitrust::calcShares(obj,preMerger=TRUE)
+      antitrust::calcShares(obj,pre=TRUE,revenue=TRUE)
+    } else antitrust::calcShares(obj,pre=TRUE)
     expected <- if(demand=='logit') latent$s else latent$revenue
     prediction_error <- max(abs(predicted-expected))
-    obj@pricePre <- antitrust::calcPrices(obj,preMerger=TRUE)
+    obj@pricePre <- antitrust::calcPrices(obj,pre=TRUE)
     pre_res <- residual(obj,TRUE)
     pre_error <- max(abs(pre_res$all))
     for (scenario in c('merger','cost','combined')) {

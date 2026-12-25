@@ -212,7 +212,7 @@ test_that("custom posterior fits are scenario-neutral baselines", {
   expect_equal(model@pricePost, object@prices)
   expect_equal(model@mcPost, model@mcPre, tolerance = 1e-10)
   expect_equal(
-    antitrust::calcMC(model, preMerger = FALSE),
+    antitrust::calcMC(model, pre = FALSE),
     model@mcPre,
     tolerance = 1e-10
   )

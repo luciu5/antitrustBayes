@@ -221,8 +221,8 @@ setMethod("summary", "BayesLogit", function(object) {
 #' in a \code{\linkS4class{BayesSim}} object.
 #'
 #' @param object A \code{BayesSim} object.
-#' @param preMerger Logical. If \code{TRUE} (default), compute pre-merger
-#'   elasticities; if \code{FALSE}, post-merger.
+#' @param pre Use \code{TRUE} (default) for the state before the step and
+#'   \code{FALSE} for the state after it.
 #' @param market Which market(s) to compute for. Default \code{NULL} (first).
 #' @param posterior Logical. If \code{TRUE}, return the full 3D array
 #'   (products x products x draws). If \code{FALSE} (default), return a
@@ -237,12 +237,12 @@ setMethod("summary", "BayesLogit", function(object) {
 #' @exportMethod elast
 setMethod(
   "elast", "BayesSim",
-  function(object, preMerger = TRUE, market = NULL, posterior = FALSE) {
+  function(object, pre = TRUE, market = NULL, posterior = FALSE) {
     if (is.null(market)) market <- object@market_ids[1]
     fn <- function(sim) {
       base <- .lineup_baseline(sim)
-      mat <- elast(if (preMerger && !is.null(base)) base else sim, preMerger = preMerger)
-      if (!preMerger && !is.null(base)) mat <- mat[sim@subset, sim@subset, drop = FALSE]
+      mat <- elast(if (pre && !is.null(base)) base else sim, pre = pre)
+      if (!pre && !is.null(base)) mat <- mat[sim@subset, sim@subset, drop = FALSE]
       mat
     }
     draws <- .apply_to_sims(object, fn, market = market)
@@ -263,8 +263,8 @@ setMethod(
 #' \code{\linkS4class{BayesSim}} object.
 #'
 #' @param object A \code{BayesSim} object.
-#' @param preMerger Logical. If \code{TRUE} (default), compute pre-merger
-#'   diversions.
+#' @param pre Use \code{TRUE} (default) for the state before the step and
+#'   \code{FALSE} for the state after it.
 #' @param revenue Logical. If \code{TRUE}, compute revenue diversion.
 #'   Default \code{FALSE}.
 #' @param market Which market(s). Default \code{NULL} (first).
@@ -277,16 +277,16 @@ setMethod(
 #' @exportMethod diversion
 setMethod(
   "diversion", "BayesSim",
-  function(object, preMerger = TRUE, revenue = FALSE,
+  function(object, pre = TRUE, revenue = FALSE,
            market = NULL, posterior = FALSE) {
     if (is.null(market)) market <- object@market_ids[1]
     fn <- function(sim) {
       base <- .lineup_baseline(sim)
-      mat <- diversion(if (preMerger && !is.null(base)) base else sim,
-        preMerger = preMerger,
+      mat <- diversion(if (pre && !is.null(base)) base else sim,
+        pre = pre,
         revenue = revenue
       )
-      if (!preMerger && !is.null(base)) mat <- mat[sim@subset, sim@subset, drop = FALSE]
+      if (!pre && !is.null(base)) mat <- mat[sim@subset, sim@subset, drop = FALSE]
       mat
     }
     draws <- .apply_to_sims(object, fn, market = market)

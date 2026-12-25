@@ -94,12 +94,12 @@ simulation_diagnostics <- function(object, weights = NULL) {
 }
 
 #' @rdname simulation_diagnostics
-#' @param preMerger TRUE for baseline prices, FALSE for final prices.
+#' @param pre TRUE for baseline prices, FALSE for final prices.
 #' @exportMethod calcPrices
-setMethod("calcPrices", "BayesSim", function(object, preMerger = TRUE) {
-  if (!is.logical(preMerger) || length(preMerger) != 1L || is.na(preMerger))
-    stop("preMerger must be TRUE or FALSE.")
-  if (preMerger) object@price_pre else object@price_post
+setMethod("calcPrices", "BayesSim", function(object, pre = TRUE) {
+  if (!is.logical(pre) || length(pre) != 1L || is.na(pre))
+    stop("pre must be TRUE or FALSE.")
+  if (pre) object@price_pre else object@price_post
 })
 
 #' @rdname simulation_diagnostics

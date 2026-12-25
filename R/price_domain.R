@@ -42,7 +42,7 @@
        price_domain = field("price_domain", field("domain")),
        minimum_rate = field("minimum_rate"),
        minimum_product = field("minimum_product"),
-       preMerger = field("preMerger"))
+       pre = field("pre"))
 }
 
 .model_uses_real_rate_domain <- function(model) {
@@ -79,7 +79,7 @@
         call = NULL, category = category, price_domain = price_domain,
         minimum_rate = minimum,
         minimum_product = as.character(model@labels[[i]]),
-        preMerger = pre
+        pre = pre
       ), class = c("bayes_price_domain_error", "error", "condition")))
     }
   }

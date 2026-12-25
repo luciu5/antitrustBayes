@@ -162,8 +162,8 @@ test_that("cutoff conduct is recomputed from post-merger firm shares", {
   object <- make_conduct_object(
     "logit", supply_model = 1L, use_cutoff = TRUE, cutoff_share = 0.4
   )
-  pre <- antitrust::calcMargins(object, preMerger = TRUE, level = TRUE)
-  post <- antitrust::calcMargins(object, preMerger = FALSE, level = TRUE)
+  pre <- antitrust::calcMargins(object, pre = TRUE, level = TRUE)
+  post <- antitrust::calcMargins(object, pre = FALSE, level = TRUE)
   expect_false(isTRUE(all.equal(pre, post)))
 })
 

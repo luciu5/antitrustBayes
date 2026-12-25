@@ -1,3 +1,7 @@
+# antitrustBayes 0.3.0.9006
+
+- Use `pre` to choose the state before or after a counterfactual in posterior price, elasticity and diversion reports. The default remains `TRUE`.
+
 # antitrustBayes 0.3.0.9005
 
 - Align pre- and post-integration merger reports with the products available in each state.
